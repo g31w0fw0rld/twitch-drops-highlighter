@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Twitch Drops Highlighter + Keywords (Full + i18n)
 // @namespace    http://tampermonkey.net/
-// @version      1.3.37
+// @version      1.3.38
 // @description  Drops panel for Twitch. Twitch hands you a wall of campaigns with no way to say which games you care about, and never tells you how much watch time a drop still needs — only a bar that says it is in progress. This outlines the ones your keywords match on the page itself and puts the exact time left on every card. Its queries only read; claiming is optional and ships off. The rest is in "Script Information", in the panel, and in the repository. 16 languages.
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAETSURBVHgB7ZU7DoJAEIb/JV7MBq/hCVROIJ7AqI2t0d5WsTF2dhzBI1hbsLIYwyPADgzrFvI1PJbk+5lZBoEaNq6cR4APA0wDIdTRgQV5lgGI8skZnbAe5a8ditwkjk15LoANeS5AW7nqabGvdfcrA9iiD9AHsB5gACZVI5o6uv+rBbct7AW4H4Dw+DmPp+7ipwGU/L5P5V4g/O8aexM2kkusvEsqVxitQOHNd7F8VnyGXIHiny37mWVFZSTyQIzL1tgV0MljQrwwq1pkBaDIoxeG3lU80XUAgvyhk/MC6OSOXs4KoJWfxIPysACRlSslV1YGpwIhV65oOwlDygYzEqBuqLShUQuSWd6hvBFLV/owwBuAI3t8NBey8QAAAABJRU5ErkJggg==
 // @match        https://www.twitch.tv/drops/*
@@ -18,7 +18,7 @@
 
 (function () {
     "use strict";
-    const SCRIPT_VERSION = "1.3.37";
+    const SCRIPT_VERSION = "1.3.38";
     console.log("Twitch Drops Highlighter cargado. Version:", SCRIPT_VERSION);
 
     // =============================================
@@ -2702,13 +2702,25 @@
         // TOOLTIP + MODAL: TIEMPO RESTANTE EN DROPS EN PROGRESO
         // =============================================
 
+        // Desde 24 h, con DIAS: «157h 22m» obligaba a dividir de cabeza, y pasa a
+        // «6d 13h 22m». Pedido el 2026-11-29 para el modal del drop en curso; va aqui y
+        // no solo alli porque el tooltip, el «te faltan» y la ⏱ dicen la misma cifra, y
+        // un dato escrito de dos formas acaba pareciendo dos datos.
+        //
+        // Solo `d`, sin semanas ni años, y es a proposito: d/h/m se leen igual en los 16
+        // idiomas —h y m ya iban sin traducir a ninguno—, mientras que una semana pediria
+        // su letra en cada idioma (w, sem, Wo., нед…). Y un año de visualizacion no lo
+        // pide ningun drop. Las partes a cero se callan: «1d», «2d 5m».
         function formatHoursMinutes(totalMinutes) {
             const m = Math.max(0, Math.round(totalMinutes));
-            const h = Math.floor(m / 60);
+            const d = Math.floor(m / 1440);
+            const h = Math.floor((m % 1440) / 60);
             const mm = m % 60;
-            if (h <= 0) return `${mm}m`;
-            if (mm <= 0) return `${h}h`;
-            return `${h}h ${mm}m`;
+            const partes = [];
+            if (d > 0) partes.push(`${d}d`);
+            if (h > 0) partes.push(`${h}h`);
+            if (mm > 0 || partes.length === 0) partes.push(`${mm}m`);
+            return partes.join(' ');
         }
 
         // Parse "45% de 1 hora 30 minutos" / "45% of 1 hour 30 minutes" / "45% / 5 h" from
@@ -3401,6 +3413,30 @@
             if (entry.searchText.indexOf(searchText) === -1) entry.searchText += ' ' + searchText;
         }
 
+        // LAS FECHAS DE UNA ENTRADA SON LAS DE TODAS SUS CAMPAÑAS: el inicio mas temprano
+        // y el cierre mas tardio. Hasta el 2026-11-29 eran las de la PRIMERA que llegaba,
+        // y con Marvel Rivals eso hacia tres cosas mal a la vez:
+        //   - la tarjeta decia «28 nov 2026 - 29 nov 2026» mientras listaba tramos de
+        //     «2026 Grand Finals IV», que cierra el 27 de diciembre;
+        //   - al pasar el 29, la tarjeta ENTERA salia de Abiertos (_apiItemsFor la corta
+        //     por `endAt`) hasta recargar, con Grand Finals IV todavia abierta;
+        //   - y como el orden de la API no esta garantizado (ver `soloHermana`), la fecha
+        //     podia cambiar de una carga a otra sin que cambiara nada.
+        // El aviso de cierre ya no lee esto: cada tramo lleva el `endAt` de su campaña
+        // (ver _computeUrgency). Esto es lo que dice la TARJETA, que es del juego.
+        //
+        // Ojo, la instantanea de los avisos (buildDataSnapshot) lleva estas dos fechas,
+        // asi que un juego con varias campañas abiertas levanta UN 🔔 la primera vez que
+        // carga esta version. Asumido el 2026-11-29: es una vez y deja la fecha estable.
+        function _ampliarRango(entry, startAt, endAt) {
+            const s = Date.parse(startAt || '');
+            const e = Date.parse(endAt || '');
+            // `!(x <= s)` y no `x > s`: con la fecha de la entrada vacia, Date.parse da NaN
+            // y la comparacion es false, asi que la fecha nueva entra.
+            if (Number.isFinite(s) && !(Date.parse(entry.startAt || '') <= s)) entry.startAt = startAt;
+            if (Number.isFinite(e) && !(Date.parse(entry.endAt || '') >= e)) entry.endAt = endAt;
+        }
+
         async function _fetchDropsViaGQL() {
             const { dropCampaigns, rewardCampaigns } = await _gqlGetCampaigns();
 
@@ -3659,6 +3695,8 @@
                             // marca lo de abajo les añadiria un premio ya concedido que ellas
                             // ya saben marcar tramo a tramo (self.isClaimed), y saldria dos veces.
                             rewardCampaign: true,
+                            // Su cierre, igual que en los tramos de drops (ver _computeUrgency).
+                            endAt: rc.endsAt || '',
                             // Las reward campaigns son otro sistema y no traen benefits, asi que
                             // aqui no hay tipo que mirar. Se pone para que las tres formas del
                             // tramo sean una sola y nadie tenga que acordarse de cual es cual.
@@ -3773,6 +3811,7 @@
                         _apiDropNames[key] = { drops: [], startAt: rc.startsAt || '', endAt: rc.endsAt || '', displayTitle: key, imgSrc: _apiImage(rc), boxArt: _boxArtUrlOf(rc), searchText: textoEtiquetas, gameId: _gameIdOf(rc), brand, perCampaign: true, campaignId: rc.id || '' };
                     } else {
                         _mergeSearchText(_apiDropNames[key], textoEtiquetas);
+                        _ampliarRango(_apiDropNames[key], rc.startsAt, rc.endsAt);
                     }
                     _apiDropNames[key].drops.push(...rewards);
                     if (!_apiDropNames[key].imgSrc) _apiDropNames[key].imgSrc = _apiImage(rc);
@@ -3887,6 +3926,7 @@
                         // Fuera del if de la imagen a proposito: el texto se acumula
                         // aunque la entrada ya tuviera imagen, que no tienen nada que ver.
                         _mergeSearchText(_apiClosedCampaigns[apiKey], searchText);
+                        _ampliarRango(_apiClosedCampaigns[apiKey], campaign.startAt, campaign.endAt);
                     }
                     continue;
                 }
@@ -3947,6 +3987,10 @@
                             // —el de la primera— y acotar el reclamado con el de otra
                             // campaña seria peor que no acotarlo.
                             campaignId: campaign.id || '',
+                            // Y su cierre, por lo mismo: la entrada solo guarda el de la
+                            // primera campaña del juego, y el aviso de cierre tiene que
+                            // medir cada tramo contra el SUYO (ver _computeUrgency).
+                            endAt: campaign.endAt || '',
                             autoGranted: _autoGrantedFrom(drop.benefitEdges)
                         });
                     }
@@ -3977,6 +4021,7 @@
                             _apiDropNames[apiKey] = { drops: [], startAt: campaign.startAt || '', endAt: campaign.endAt || '', displayTitle, imgSrc: _apiImage(campaign), boxArt: _boxArtUrlOf(campaign), campaignId: campaign.id || '', searchText: textoEtiquetas, gameId: _gameIdOf(campaign), soloHermana: !casaSola };
                         } else {
                             _mergeSearchText(_apiDropNames[apiKey], textoEtiquetas);
+                            _ampliarRango(_apiDropNames[apiKey], campaign.startAt, campaign.endAt);
                             if (casaSola && _apiDropNames[apiKey].soloHermana) {
                                 _apiDropNames[apiKey].displayTitle = displayTitle;
                                 _apiDropNames[apiKey].campaignId = campaign.id || _apiDropNames[apiKey].campaignId;
@@ -4543,10 +4588,17 @@
         // Cuenta atras gruesa: para un cierre no importan los minutos salvo en la
         // ultima hora. formatHoursMinutes() sigue siendo la de los tiempos de
         // visualizacion, donde el minuto si cuenta.
+        //
+        // Desde 24 h tambien con dias, por la misma razon que formatHoursMinutes() y
+        // porque van en la misma linea: «cierra en 63 h · te faltan 1d 11h» obligaba a
+        // pasar una de las dos a la unidad de la otra para compararlas.
         function _formatCountdown(totalMinutes) {
             const m = Math.max(0, Math.round(totalMinutes));
             if (m < 60) return `${m} min`;
-            return `${Math.floor(m / 60)} h`;
+            const h = Math.floor(m / 60);
+            if (h < 24) return `${h} h`;
+            const d = Math.floor(h / 24);
+            return h % 24 ? `${d} d ${h % 24} h` : `${d} d`;
         }
 
         // Minutos ya vistos. Twitch lo EXPONE dentro de cada tramo, pero el numero
@@ -4569,24 +4621,41 @@
             return p ? (Number(p.current) || 0) : 0;
         }
 
-        // Recibe la entrada del API ({drops, endAt}) y no solo los drops: en Twitch
-        // el cierre es de la campaña, no de cada recompensa. Devuelve
-        // {level, minutesLeft, needed, minNeeded, feasible, unclaimed} o null si no
-        // corre prisa.
+        // Recibe la entrada del API ({drops, endAt}) y no solo los drops, por el
+        // `endAt` de la entrada, que es el respaldo de los tramos que no traen el suyo.
+        // Devuelve {level, minutesLeft, needed, minNeeded, feasible, unclaimed} o null si
+        // no corre prisa.
+        //
+        // EL CIERRE ES EL DE LA CAMPAÑA DE CADA TRAMO, NO EL DE LA ENTRADA. La entrada va
+        // por JUEGO y funde todas sus campañas, pero su `endAt` es solo el de la primera.
+        // Reportado el 2026-11-29 con Marvel Rivals: la tarjeta juntaba la campaña del
+        // 28-29 de noviembre, ya completa, con «2026 Grand Finals IV», que cierra el 27 de
+        // diciembre y tenia cuatro tramos a medias. El aviso decia «cierra en 3 h · te
+        // faltan 6h 34m» midiendo los tramos de diciembre contra el cierre de la campaña
+        // terminada. Ahora manda el cierre mas proximo DE LO QUE TE FALTA —lo mismo que
+        // hace Kick, donde cada recompensa trae su `ends_at`—, y los minutos solo se
+        // cuentan de los tramos que cierran en ese plazo.
         function _computeUrgency(entry) {
-            if (!entry || !entry.endAt) return null;   // el fallback publico no trae fechas
+            if (!entry) return null;
             const now = Date.now();
-            const end = Date.parse(entry.endAt);
-            if (!Number.isFinite(end) || end <= now) return null;
-            const minutesLeft = (end - now) / 60000;
-            if (minutesLeft > URGENT_WARN_HOURS * 60) return null;
+            // El fallback publico no trae fechas ni por tramo ni por entrada: NaN, y
+            // ese tramo no entra (no se puede decir que cierre pronto).
+            const finDe = d => Date.parse((d && d.endAt) || entry.endAt || '');
 
             // Solo cuenta lo que aun no es tuyo: una campaña cuyos tramos ya tienes
             // no tiene ninguna prisa, por mucho que cierre mañana. Se descarta solo
             // lo que CONSTA reclamado (true); mientras el indice no ha llegado,
             // _isDropClaimed devuelve null y el tramo sigue contando.
-            const pending = (entry.drops || []).filter(d => _isDropClaimed(d) !== true);
+            const pending = (entry.drops || []).filter(d => {
+                if (_isDropClaimed(d) === true) return false;
+                const end = finDe(d);
+                return Number.isFinite(end) && end > now;
+            });
             if (pending.length === 0) return null;
+
+            const deadline = Math.min(...pending.map(finDe));
+            const minutesLeft = (deadline - now) / 60000;
+            if (minutesLeft > URGENT_WARN_HOURS * 60) return null;
 
             // De los tramos que quedan se sacan DOS numeros, porque responden a
             // preguntas distintas y confundirlos es lo que hacia enganosa la linea:
@@ -4605,6 +4674,9 @@
             let minNeeded = null;
             let unclaimed = 0;
             for (const d of pending) {
+                // Lo que cierra mas tarde no corre esta prisa: ni su tiempo ni su 🎁 se
+                // pierden en este plazo, y sumarlos aqui es el mismo error de arriba.
+                if (finDe(d) !== deadline) continue;
                 if (_isDropEarned(d) === true) unclaimed++;
                 const watched = _watchedMinutesFor(d);
                 if (watched === null) continue;
