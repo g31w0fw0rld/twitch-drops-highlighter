@@ -221,6 +221,12 @@ Userscript that classifies and highlights drops/campaigns on Twitch based on you
 
 **ES:** tus keywords y ajustes se guardan solo en tu navegador, en el almacenamiento del gestor de userscripts (keywords, drops descartados del inventario, notificaciones ya mostradas y preferencias del panel). Las consultas de drops van a `gql.twitch.tv` reusando **tu propia sesión**, y son de **solo lectura** —tres consultas GraphQL (`ViewerDropsDashboard`, `DropCampaignDetails`, `Inventory`) y ninguna mutación, así que el script nunca escribe nada en tu cuenta—: el script toma el token OAuth y las cabeceras de integridad de las peticiones que la propia página hace a Twitch, las mantiene **solo en memoria** —nunca las escribe en disco, y además borra la clave `__twitch_gql_state__` que versiones antiguas dejaban en `localStorage`— y solo las captura cuando la URL es exactamente `gql.twitch.tv/gql`, nunca de peticiones a terceros. Si esa consulta falla, cae a la API pública `twitch-drops-api.sunkwi.com`, que recibe una petición **sin ningún dato tuyo**. **Los avisos no salen de la página** —no hay notificaciones de escritorio, así que nunca se pide permiso—. No se envía nada al autor del script.
 
+## Code notes / Notas del código
+
+**EN:** the long comments explaining why the code does what it does —what was measured on the site, and when— live in [NOTAS-DEL-CODIGO.md](NOTAS-DEL-CODIGO.md) (in Spanish), so the script stays well under OpenUserJS's 1 MiB limit. The code points to each one with «Más en NOTAS-DEL-CODIGO.md, nota N».
+
+**ES:** los comentarios largos que explican por qué el código hace lo que hace —qué se midió en el sitio, y cuándo— están en [NOTAS-DEL-CODIGO.md](NOTAS-DEL-CODIGO.md), para que el script quede holgado bajo el límite de 1 MiB de OpenUserJS. El código remite a cada uno con «Más en NOTAS-DEL-CODIGO.md, nota N».
+
 ## Support / Apoyar
 
 This is part of something I'm building to grow. If it helps you and you'd like to support it, you can tip me on **[Ko-fi](https://ko-fi.com/g31w0fw0rld)** —only if you want—; and if a cause needs it more than I do, help that one instead.
