@@ -160,6 +160,44 @@ async function bloqueCaducadaEscondido(dump) {
     comprobar(await bloqueCaducadaEscondido(conCabecera) === true,
         'CONTROL: el «Conectar» de la cabecera no frena el escondido');
 
+    // LA QUE SE QUEDA POR «CONECTAR» LLEVA SU ✕. Reportado el 2026-12-08 con «TD2 Y8S4
+    // Spearfall Season»: cerrada el 3 de dic, con dos baldosas ganadas pidiendo
+    // «Conectar» a Ubisoft y tres diciendo «Esta recompensa ya no esta disponible». La
+    // casilla no la esconde —es lo de arriba, y el usuario eligio que siga asi— y la ✕
+    // tampoco salia, porque la ponia solo el camino de las imagenes SIN ese <p>, y con la
+    // casilla puesta el barrido entra en un bloque caducado solo por las otras. O sea que
+    // no habia forma de quitarla. El usuario eligio la ✕, una a una, y no la casilla.
+    console.log('\n=== la caducada que se queda por «Conectar» lleva su ✕ ===');
+    const conConectar = conEnlaceEnBaldosa(caducada, 'PUBG Varsity Jacket');
+    const equis = (d) => d.querySelectorAll('a[data-drop-remove]').length;
+    const porque = (d) => {
+        for (let n = d.querySelector('.inventory-campaign-info'); n && n !== d.body; n = n.parentElement) {
+            if (n.getAttribute && n.getAttribute('data-twitch-drops-hidden') === '1') {
+                return n.getAttribute('data-twitch-drops-hidden-why');
+            }
+        }
+        return null;
+    };
+    const base = { dump: conConectar, waitMs: 12000, keywords: ['pubg'], gql: gqlCaducada };
+
+    // CONTROL: con la casilla quitada la ✕ ya salia. Es lo que dice que el volcado tiene
+    // donde colgarla y que lo que faltaba era el camino de la casilla.
+    const sinCasilla = await run({ ...base, ocultarCerrados: false });
+    comprobar(equis(sinCasilla.w.document) === 1, 'CONTROL: con la casilla quitada lleva una ✕');
+
+    const conCasilla = await run(base);
+    comprobar(porque(conCasilla.w.document) === null, 'con la casilla puesta sigue a la vista');
+    comprobar(equis(conCasilla.w.document) === 1,
+        'y lleva UNA ✕ (hay ' + equis(conCasilla.w.document) + ')');
+
+    const pulsada = await run({ ...base, clicarX: 0 });
+    comprobar(porque(pulsada.w.document) === 'descartada', 'pulsar la ✕ la esconde como descartada');
+
+    // Y descartada se queda descartada al volver: el mismo camino que ponia la ✕ es el que
+    // vuelve a esconder lo que ya se descarto, asi que tambien faltaba.
+    const vuelta = await run({ ...base, borrados: [CAMP] });
+    comprobar(porque(vuelta.w.document) === 'descartada', 'y al recargar sigue escondida');
+
     console.log(fallos === 0 ? '\nTODO EN VERDE' : '\n' + fallos + ' COMPROBACIONES EN ROJO (FALLOS)');
     process.exit(fallos === 0 ? 0 : 1);
 })().catch(e => { console.error('FALLO', e); process.exit(1); });

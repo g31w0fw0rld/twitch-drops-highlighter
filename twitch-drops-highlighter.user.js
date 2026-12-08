@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Twitch Drops Highlighter + Keywords (Full + i18n)
 // @namespace    http://tampermonkey.net/
-// @version      1.3.40
+// @version      1.3.41
 // @description  Drops panel for Twitch. Twitch hands you a wall of campaigns with no way to say which games you care about, and never tells you how much watch time a drop still needs — only a bar that says it is in progress. This outlines the ones your keywords match on the page itself and puts the exact time left on every card. Its queries only read; claiming is optional and ships off. The rest is in "Script Information", in the panel, and in the repository. 16 languages.
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAETSURBVHgB7ZU7DoJAEIb/JV7MBq/hCVROIJ7AqI2t0d5WsTF2dhzBI1hbsLIYwyPADgzrFvI1PJbk+5lZBoEaNq6cR4APA0wDIdTRgQV5lgGI8skZnbAe5a8ditwkjk15LoANeS5AW7nqabGvdfcrA9iiD9AHsB5gACZVI5o6uv+rBbct7AW4H4Dw+DmPp+7ipwGU/L5P5V4g/O8aexM2kkusvEsqVxitQOHNd7F8VnyGXIHiny37mWVFZSTyQIzL1tgV0MljQrwwq1pkBaDIoxeG3lU80XUAgvyhk/MC6OSOXs4KoJWfxIPysACRlSslV1YGpwIhV65oOwlDygYzEqBuqLShUQuSWd6hvBFLV/owwBuAI3t8NBey8QAAAABJRU5ErkJggg==
 // @match        https://www.twitch.tv/drops/*
@@ -18,7 +18,7 @@
 
 (function () {
     "use strict";
-    const SCRIPT_VERSION = "1.3.40";
+    const SCRIPT_VERSION = "1.3.41";
     console.log("Twitch Drops Highlighter cargado. Version:", SCRIPT_VERSION);
 
     // =============================================
@@ -8207,6 +8207,57 @@
                 }, ms));
             }
 
+            // LA ✕ DE CADA CAMPAÑA, y el re-escondido de las que ya se descartaron con ella.
+            // Va en una funcion porque la llaman los DOS caminos del barrido. Antes vivia
+            // solo en el de las imagenes sin <p>, y con la casilla puesta una campaña
+            // cerrada entra por las otras —las de «Esta recompensa ya no esta disponible»—:
+            // la que se quedaba a la vista por un «Conectar» no traia ✕ y no habia forma de
+            // quitarla. Reportado el 2026-12-08 con «TD2 Y8S4 Spearfall Season».
+            const ponerEquis = function (container) {
+                const linkElement = container.querySelector(SEL_CAMP_LINK);
+                if (!linkElement) return;
+                const dropIDMatch = (linkElement.getAttribute('href') || '').match(/dropID=([^&]+)/);
+                if (!dropIDMatch) return;
+                const dropID = dropIDMatch[1];
+                // El enlace que compone el boton de compartir (_shareUrlFor) se construye
+                // a mano, y la RUTA es lo unico de el que no se pudo verificar en el
+                // codigo. Este es el unico sitio donde Twitch nos enseña uno de verdad: se
+                // vuelca el primero y se calla, que si no son uno por drop.
+                if (!_realDropHrefLogged) {
+                    _realDropHrefLogged = true;
+                    console.log('[Twitch Drops] enlace real de campaña (para comprobar _shareUrlFor):', linkElement.href);
+                }
+                if (aToRemoveAdded.includes(dropID)) return;
+                aToRemoveAdded.push(dropID);
+                if (deletedInventoryDrops.includes(dropID)) {
+                    _hideInventoryNode(container, 'descartada');
+                    return;
+                }
+                const newLink = document.createElement('a');
+                newLink.textContent = t.removeIcon || '❌';
+                newLink.href = '#';
+                newLink.style.marginLeft = '10px';
+                newLink.style.color = colors.purple;
+                newLink.title = t.removeInventory;
+                newLink.dataset.dropOwnTip = '1';
+                // Va DENTRO del <p> del nombre de la campaña, asi que quien lea ese nombre
+                // tiene que saltarselo: ver _nombreDeSuCampaña.
+                newLink.dataset.dropRemove = '1';
+                newLink.onclick = (e) => {
+                    e.preventDefault();
+                    // El descarte se apunta ANTES de esconder: `_sigueCuadrando` pregunta
+                    // por la lista para decidir si ese nodo sigue mereciendo estar
+                    // escondido, y un repaso que cayera entremedias lo devolveria a la vista.
+                    deletedInventoryDrops.push(dropID);
+                    setInventoryDeletedKeys(deletedInventoryDrops);
+                    _hideInventoryNode(container, 'descartada');
+                };
+                if (!linkElement.dataset.buttonAdded) {
+                    linkElement.dataset.buttonAdded = "true";
+                    linkElement.parentNode.insertBefore(newLink, linkElement.nextSibling);
+                }
+            };
+
             // El repaso de lo escondido va ANTES que nada y en cada vuelta: si algo se
             // escondio mal en la vuelta anterior, esta lo devuelve. Y el observador se
             // queda puesto para cuando el barrido ya no este.
@@ -8229,6 +8280,8 @@
                         if ((type === "expired" && hasP) || (type === "active" && !hasP)) {
                             const container = _inventoryContainerOf(img);
                             if (container) {
+                                // La ✕ tambien por este camino: ver ponerEquis.
+                                ponerEquis(container);
                                 const notificationPath = container.querySelector(`path[d="${NOTIFICATION_SVG_PATH}"]`);
                                 if (!notificationPath && _esBloqueDeCampaña(container)) {
                                     // UNA CAMPAÑA COMPLETAMENTE RECLAMADA NO SE TOCA: ni el
@@ -8255,57 +8308,7 @@
                         } else {
                             const container = _inventoryContainerOf(img);
                             if (container) {
-                                const linkElement = container.querySelector(SEL_CAMP_LINK);
-                                if (linkElement) {
-                                    const href = linkElement.getAttribute('href');
-                                    const dropIDMatch = href.match(/dropID=([^&]+)/);
-                                    if (dropIDMatch) {
-                                        const dropID = dropIDMatch[1];
-                                        // El enlace que compone el boton de compartir
-                                        // (_shareUrlFor) se construye a mano, y la RUTA
-                                        // es lo unico de el que no se pudo verificar en
-                                        // el codigo. Este es el unico sitio donde Twitch
-                                        // nos enseña uno de verdad: se vuelca el primero
-                                        // y se calla, que si no son uno por drop.
-                                        if (!_realDropHrefLogged) {
-                                            _realDropHrefLogged = true;
-                                            console.log('[Twitch Drops] enlace real de campaña (para comprobar _shareUrlFor):', linkElement.href);
-                                        }
-                                        if (!aToRemoveAdded.includes(dropID)) {
-                                            aToRemoveAdded.push(dropID);
-                                            if (deletedInventoryDrops.includes(dropID)) {
-                                                _hideInventoryNode(container, 'descartada');
-                                            } else {
-                                                const newLink = document.createElement('a');
-                                                newLink.textContent = t.removeIcon || '❌';
-                                                newLink.href = '#';
-                                                newLink.style.marginLeft = '10px';
-                                                newLink.style.color = colors.purple;
-                                                newLink.title = t.removeInventory;
-                                                newLink.dataset.dropOwnTip = '1';
-                                                // Va DENTRO del <p> del nombre de la campaña,
-                                                // asi que quien lea ese nombre tiene que
-                                                // saltarselo: ver _nombreDeSuCampaña.
-                                                newLink.dataset.dropRemove = '1';
-                                                newLink.onclick = (e) => {
-                                                    e.preventDefault();
-                                                    // El descarte se apunta ANTES de esconder:
-                                                    // `_sigueCuadrando` pregunta por la lista
-                                                    // para decidir si ese nodo sigue mereciendo
-                                                    // estar escondido, y un repaso que cayera
-                                                    // entremedias lo devolveria a la vista.
-                                                    deletedInventoryDrops.push(dropID);
-                                                    setInventoryDeletedKeys(deletedInventoryDrops);
-                                                    _hideInventoryNode(container, 'descartada');
-                                                };
-                                                if (!linkElement.dataset.buttonAdded) {
-                                                    linkElement.dataset.buttonAdded = "true";
-                                                    linkElement.parentNode.insertBefore(newLink, linkElement.nextSibling);
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                                ponerEquis(container);
                                 // Per-tier tooltip + click-to-modal. Attached on the per-card
                                 // wrapper (not the campaign block) so each tier shows its own
                                 // remaining time. The wrapper is found via the per-tier
