@@ -74,6 +74,17 @@ const arrancar = (almacen) => run({
 const visible = (w, id) => { const p = w.document.getElementById(id); return !!p && p.style.display !== 'none'; };
 const marcadas = (w) => Array.from(w.document.querySelectorAll('[data-panel-focus]'))
     .map(c => c.getAttribute('data-notif-title'));
+// LA MARCA SE TIENE QUE VER (2026-12-11). La de antes era un contorno por fuera del mismo
+// color que el borde de todas las tarjetas: el atributo estaba y el usuario no veia ningun
+// foco. Ahora la marcada lleva un velo del acento (`backgroundImage`) y el contorno por
+// dentro, y es la UNICA con velo: si lo llevaran todas, tampoco se distinguiria.
+const veladas = (w) => Array.from(w.document.querySelectorAll('#twitch-drops-panel [data-notif-title]'))
+    .filter(c => c.style.backgroundImage)
+    .map(c => ({ titulo: c.getAttribute('data-notif-title'), velo: c.style.backgroundImage, desfase: c.style.outlineOffset }));
+const seVe = (w, titulo) => {
+    const v = veladas(w);
+    return v.length === 1 && v[0].titulo === titulo && /linear-gradient/.test(v[0].velo) && v[0].desfase === '-2px';
+};
 const espera = (w, ms) => new Promise(res => w.setTimeout(res, ms));
 
 let fallos = 0;
@@ -90,11 +101,14 @@ const comprobar = (ok, msg) => { console.log((ok ? '  ok   ' : '  FALLA') + ' ' 
         comprobar(!visible(w, 'twitch-drops-notifs-pane'), 'y la de 🔔 no');
         comprobar(JSON.stringify(marcadas(w)) === JSON.stringify(['Halo Infinite - Estudio']),
             'la tarjeta de Halo esta marcada, y solo ella — ' + JSON.stringify(marcadas(w)));
+        comprobar(seVe(w, 'Halo Infinite - Estudio'),
+            'y se distingue: es la unica con velo y el contorno va por dentro — ' + JSON.stringify(veladas(w)));
         comprobar(w.GM_getValue('twitch_drops_focus_target', null) === null, 'el destino se consumio');
 
         console.log('\n=== C. tocar el panel suelta el foco ===');
         w.document.getElementById('twitch-drops-panel').dispatchEvent(new w.Event('mousedown', { bubbles: true }));
         comprobar(marcadas(w).length === 0, 'al tocarlo se quita la marca');
+        comprobar(veladas(w).length === 0, 'y el velo con ella — ' + JSON.stringify(veladas(w)));
         // Un repintado de verdad: el filtro de vista llama a _rerenderPanes.
         const chip = w.document.querySelector('.twitch-view-filter');
         if (chip) chip.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
@@ -108,6 +122,7 @@ const comprobar = (ok, msg) => { console.log((ok ? '  ok   ' : '  FALLA') + ' ' 
         const r = await arrancar({ twitch_drops_focus_target: destino('Halo Infinite - Estudio', 'active', false) });
         comprobar(visible(r.w, 'twitch-drops-notifs-pane'), 'el panel se queda en 🔔, como siempre');
         comprobar(marcadas(r.w).length === 0, 'y no se marca ninguna tarjeta');
+        comprobar(veladas(r.w).length === 0, 'ni lleva velo ninguna — ' + JSON.stringify(veladas(r.w)));
     }
 
     console.log('\n=== D. desde una tarjeta cerrada ===');
@@ -116,6 +131,8 @@ const comprobar = (ok, msg) => { console.log((ok ? '  ok   ' : '  FALLA') + ' ' 
         comprobar(visible(r.w, 'twitch-drops-expired-pane'), 'la solapa de cerrados esta delante');
         comprobar(JSON.stringify(marcadas(r.w)) === JSON.stringify(['DOOM - Estudio']),
             'la tarjeta de DOOM esta marcada — ' + JSON.stringify(marcadas(r.w)));
+        comprobar(seVe(r.w, 'DOOM - Estudio') && /255, 77, 77|ff4d4d|217, 47, 47|d92f2f/i.test(veladas(r.w)[0].velo),
+            'y se distingue con el rojo de cerrados — ' + JSON.stringify(veladas(r.w)));
     }
 
     // E. EL TITULO NO COINCIDE, que es lo normal entre paginas: la tarjeta que pulsaste

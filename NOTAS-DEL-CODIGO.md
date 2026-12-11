@@ -1868,9 +1868,19 @@ renderResults y de _updateAllCardsWithDropNames). Se suelta antes si tocas el
 panel, que es la señal de que ya lo estas usando tu.
 
 Lo que hace, y nada mas: abrir la solapa de la tarjeta, desplazar la lista del
-panel hasta dejarla en medio y marcarla con un contorno. La lista se desplaza
-a mano y no con scrollIntoView, que movería tambien la PAGINA y le quitaria el
-sitio a la campaña que se acaba de enfocar alli.
+panel hasta dejarla en medio y marcarla. La lista se desplaza a mano y no con
+scrollIntoView, que movería tambien la PAGINA y le quitaria el sitio a la
+campaña que se acaba de enfocar alli.
+
+LA MARCA SE CAMBIO EL 2026-12-11, porque no se veia. Era un contorno de 2 px
+del color de la solapa, por fuera: el mismo morado del borde que llevan TODAS
+las tarjetas abiertas, asi que la marcada parecia una mas. Y como la lista la
+deja arriba del todo cuando no cabe centrada, el borde de la lista recortaba
+el contorno por arriba. Visto en el navegador: la tarjeta SI subia y llevaba
+`data-panel-focus`, pero el usuario no veia ningun foco. Ahora lleva un velo
+del acento por encima del fondo —`backgroundImage`, que se pinta sobre el
+`backgroundColor` de la tarjeta sin tocarlo, y se quita con el foco— y el
+contorno va por dentro (`outlineOffset: -2px`), donde nada lo recorta.
 ```
 
 ## Nota 73

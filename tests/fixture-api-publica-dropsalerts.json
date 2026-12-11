@@ -1,0 +1,765 @@
+{
+  "games": [
+    {
+      "endAt": "2026-12-18T17:58:59.999Z",
+      "gameBoxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/1682785652_IGDB-120x160.jpg",
+      "gameDisplayName": "Stonestorm",
+      "gameId": "1682785652",
+      "rewards": [
+        {
+          "accountLinkURL": "https://stonestorm.gg/twitch/connect",
+          "allow": {
+            "isEnabled": false
+          },
+          "description": "Watch any Stonestorm stream on Twitch and earn a themed chest for your game account. 1 hour: Level-Up Chest (XP). 2 hours: Nyang Hoard Chest (nyang). 6 hours: Hunter's Chest (loot). 10 hours: Time Warp Chest (time jump hourglasses). 14 hours: Stormwatcher's Chest (the Twitch-only Stormwatcher's Brew, +15% XP, nyang and loot for 1 day). 15 hours: Lightning Energy Chest (energy). Twitch elixirs stack on top of everything else. Link your Twitch account once at stonestorm.gg/twitch/connect (one game account, one Twitch account, permanently). Chests wait in the game for 7 days. This week ends 11 December at 18:59 CET.",
+          "detailsURL": "https://stonestorm.gg/twitch/connect",
+          "endAt": "2026-12-11T17:58:59.999Z",
+          "eventBasedDrops": [],
+          "firstSeenAt": "2026-12-03T18:03:02.245Z",
+          "game": {
+            "displayName": "Stonestorm",
+            "id": "1682785652",
+            "slug": "stonestorm"
+          },
+          "id": "5fa9496e-38d4-48be-a88f-2496720f808b",
+          "imageURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/CAMPAIGN/7966c980-c990-4d6a-9371-41408c20deef.png",
+          "name": "Stonestorm Drops Week 4",
+          "owner": {
+            "id": "9333bdab-b0ac-423a-996e-7412b5f4936a",
+            "name": "Donut Interactive Kft."
+          },
+          "startAt": "2026-12-04T18:00:00Z",
+          "status": "ACTIVE",
+          "timeBasedDrops": [
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-01T19:07:35.481Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "1682785652",
+                      "name": "Stonestorm"
+                    },
+                    "id": "9333bdab-b0ac-423a-996e-7412b5f4936a_CUSTOM_ID_ss_w4_levelup",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/b1ce0d97-18f8-4fca-8012-b110c460fafc.png",
+                    "isIosAvailable": false,
+                    "name": "Level-Up Chest",
+                    "ownerOrganization": {
+                      "id": "9333bdab-b0ac-423a-996e-7412b5f4936a",
+                      "name": "Donut Interactive Kft."
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2026-12-11T17:58:59.999Z",
+              "id": "d13ce28e-edbc-11f1-ad42-0a58a9feac02",
+              "name": "1 hour: Level-Up Chest",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 60,
+              "requiredSubs": 0,
+              "startAt": "2026-12-04T18:00:00Z"
+            },
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-01T19:07:56.29Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "1682785652",
+                      "name": "Stonestorm"
+                    },
+                    "id": "9333bdab-b0ac-423a-996e-7412b5f4936a_CUSTOM_ID_ss_w4_nyang",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/efe06d6a-3d38-4890-a0c8-7afc5a5f0246.png",
+                    "isIosAvailable": false,
+                    "name": "Nyang Hoard Chest",
+                    "ownerOrganization": {
+                      "id": "9333bdab-b0ac-423a-996e-7412b5f4936a",
+                      "name": "Donut Interactive Kft."
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2026-12-11T17:58:59.999Z",
+              "id": "d663f785-edbc-11f1-bcae-0a58a9feac02",
+              "name": "2 hours: Nyang Hoard Chest",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 120,
+              "requiredSubs": 0,
+              "startAt": "2026-12-04T18:00:00Z"
+            },
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-01T19:08:16.911Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "1682785652",
+                      "name": "Stonestorm"
+                    },
+                    "id": "9333bdab-b0ac-423a-996e-7412b5f4936a_CUSTOM_ID_ss_w4_hunter",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/c819d072-e4dc-4cef-8737-5c5b3bbad690.png",
+                    "isIosAvailable": false,
+                    "name": "Hunter's Chest",
+                    "ownerOrganization": {
+                      "id": "9333bdab-b0ac-423a-996e-7412b5f4936a",
+                      "name": "Donut Interactive Kft."
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2026-12-11T17:58:59.999Z",
+              "id": "dba1b3cb-edbc-11f1-8f6f-0a58a9feac02",
+              "name": "6 hours: Hunter's Chest",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 360,
+              "requiredSubs": 0,
+              "startAt": "2026-12-04T18:00:00Z"
+            },
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-01T19:08:37.601Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "1682785652",
+                      "name": "Stonestorm"
+                    },
+                    "id": "9333bdab-b0ac-423a-996e-7412b5f4936a_CUSTOM_ID_ss_w4_timewarp",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/7b1dfeef-71e2-44fe-be27-8ea10646747f.png",
+                    "isIosAvailable": false,
+                    "name": "Time Warp Chest",
+                    "ownerOrganization": {
+                      "id": "9333bdab-b0ac-423a-996e-7412b5f4936a",
+                      "name": "Donut Interactive Kft."
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2026-12-11T17:58:59.999Z",
+              "id": "e0b2b4c8-edbc-11f1-ab22-0a58a9feac02",
+              "name": "10 hours: Time Warp Chest",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 600,
+              "requiredSubs": 0,
+              "startAt": "2026-12-04T18:00:00Z"
+            },
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-01T19:08:58.202Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "1682785652",
+                      "name": "Stonestorm"
+                    },
+                    "id": "9333bdab-b0ac-423a-996e-7412b5f4936a_CUSTOM_ID_ss_w4_stormwatcher",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/bd953d70-24f4-42ed-a34a-d8ae45642ae1.png",
+                    "isIosAvailable": false,
+                    "name": "Stormwatcher's Chest",
+                    "ownerOrganization": {
+                      "id": "9333bdab-b0ac-423a-996e-7412b5f4936a",
+                      "name": "Donut Interactive Kft."
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2026-12-11T17:58:59.999Z",
+              "id": "e5da1450-edbc-11f1-ab71-0a58a9feac02",
+              "name": "14 hours: Stormwatcher's Chest",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 840,
+              "requiredSubs": 0,
+              "startAt": "2026-12-04T18:00:00Z"
+            },
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-01T19:09:18.807Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "1682785652",
+                      "name": "Stonestorm"
+                    },
+                    "id": "9333bdab-b0ac-423a-996e-7412b5f4936a_CUSTOM_ID_ss_w4_energy",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/ca488ce2-17d2-4b26-98cf-c6cafd868621.png",
+                    "isIosAvailable": false,
+                    "name": "Lightning Energy Chest",
+                    "ownerOrganization": {
+                      "id": "9333bdab-b0ac-423a-996e-7412b5f4936a",
+                      "name": "Donut Interactive Kft."
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2026-12-11T17:58:59.999Z",
+              "id": "eb013c7f-edbc-11f1-8364-0a58a9feac02",
+              "name": "15 hours: Lightning Energy Chest",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 900,
+              "requiredSubs": 0,
+              "startAt": "2026-12-04T18:00:00Z"
+            }
+          ],
+          "webUrl": "https://dropsalerts.com/drops/stonestorm#campaign-5fa9496e-38d4-48be-a88f-2496720f808b",
+          "changedAt": "2026-12-03T18:03:02.245Z",
+          "version": 1
+        },
+        {
+          "accountLinkURL": "",
+          "allow": {
+            "isEnabled": false
+          },
+          "description": "Watch any Stonestorm stream on Twitch and earn a themed chest for your game account. 1 hour: Level-Up Chest (XP). 2 hours: Nyang Hoard Chest (nyang). 6 hours: Hunter's Chest (loot). 10 hours: Time Warp Chest (time jump hourglasses). 14 hours: Stormwatcher's Chest (the Twitch-only Stormwatcher's Brew, +15% XP, nyang and loot for 1 day). 15 hours: Lightning Energy Chest (energy). Twitch elixirs stack on top of everything else. Link your Twitch account once at stonestorm.gg/twitch/connect (one game account, one Twitch account, permanently). Chests wait in the game for 7 days. This week ends 18 December at 18:59 CET.",
+          "detailsURL": "https://stonestorm.gg/twitch/connect",
+          "endAt": "2026-12-18T17:58:59.999Z",
+          "eventBasedDrops": [],
+          "firstSeenAt": "2026-12-10T18:04:02.473Z",
+          "game": {
+            "displayName": "Stonestorm",
+            "id": "1682785652",
+            "slug": "stonestorm"
+          },
+          "id": "fd2cb06a-2f70-4133-9aac-6b051b4c9f26",
+          "imageURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/CAMPAIGN/6282c5c5-04c7-49bf-bb45-41f876e554ec.png",
+          "name": "Stonestorm Drops Week 5",
+          "owner": {
+            "id": "9333bdab-b0ac-423a-996e-7412b5f4936a",
+            "name": "Donut Interactive Kft."
+          },
+          "startAt": "2026-12-11T18:00:00Z",
+          "status": "UPCOMING",
+          "timeBasedDrops": [
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-11T18:00:00Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "1682785652",
+                      "name": "Stonestorm"
+                    },
+                    "id": "9333bdab-b0ac-423a-996e-7412b5f4936a_CUSTOM_ID_ss_w5_hunter",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/b04f7331-8095-4daf-9afc-4cd1b8eb0175.png",
+                    "isIosAvailable": false,
+                    "name": "Hunter's Chest",
+                    "ownerOrganization": {
+                      "id": "9333bdab-b0ac-423a-996e-7412b5f4936a",
+                      "name": "Donut Interactive Kft."
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2026-12-18T17:58:59.999Z",
+              "id": "049ac0f8-edbd-11f1-93ed-0a58a9feac02",
+              "name": "6 hours: Hunter's Chest",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 360,
+              "requiredSubs": 0,
+              "startAt": "2026-12-11T18:00:00Z"
+            },
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-11T18:00:00Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "1682785652",
+                      "name": "Stonestorm"
+                    },
+                    "id": "9333bdab-b0ac-423a-996e-7412b5f4936a_CUSTOM_ID_ss_w5_timewarp",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/4d1634df-a5b9-4d63-a63b-93ad5f6fa12a.png",
+                    "isIosAvailable": false,
+                    "name": "Time Warp Chest",
+                    "ownerOrganization": {
+                      "id": "9333bdab-b0ac-423a-996e-7412b5f4936a",
+                      "name": "Donut Interactive Kft."
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2026-12-18T17:58:59.999Z",
+              "id": "09c2eece-edbd-11f1-966d-0a58a9feac02",
+              "name": "10 hours: Time Warp Chest",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 600,
+              "requiredSubs": 0,
+              "startAt": "2026-12-11T18:00:00Z"
+            },
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-11T18:00:00Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "1682785652",
+                      "name": "Stonestorm"
+                    },
+                    "id": "9333bdab-b0ac-423a-996e-7412b5f4936a_CUSTOM_ID_ss_w5_stormwatcher",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/886f5ff1-63fb-49d8-b9b7-3beb4ff96abb.png",
+                    "isIosAvailable": false,
+                    "name": "Stormwatcher's Chest",
+                    "ownerOrganization": {
+                      "id": "9333bdab-b0ac-423a-996e-7412b5f4936a",
+                      "name": "Donut Interactive Kft."
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2026-12-18T17:58:59.999Z",
+              "id": "0f2a62ca-edbd-11f1-91d9-0a58a9feac02",
+              "name": "14 hours: Stormwatcher's Chest",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 840,
+              "requiredSubs": 0,
+              "startAt": "2026-12-11T18:00:00Z"
+            },
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-11T18:00:00Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "1682785652",
+                      "name": "Stonestorm"
+                    },
+                    "id": "9333bdab-b0ac-423a-996e-7412b5f4936a_CUSTOM_ID_ss_w5_energy",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/418e6b5c-6410-4e66-839b-f681a8f7d929.png",
+                    "isIosAvailable": false,
+                    "name": "Lightning Energy Chest",
+                    "ownerOrganization": {
+                      "id": "9333bdab-b0ac-423a-996e-7412b5f4936a",
+                      "name": "Donut Interactive Kft."
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2026-12-18T17:58:59.999Z",
+              "id": "140fe460-edbd-11f1-afe5-0a58a9feac02",
+              "name": "15 hours: Lightning Energy Chest",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 900,
+              "requiredSubs": 0,
+              "startAt": "2026-12-11T18:00:00Z"
+            },
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-11T18:00:00Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "1682785652",
+                      "name": "Stonestorm"
+                    },
+                    "id": "9333bdab-b0ac-423a-996e-7412b5f4936a_CUSTOM_ID_ss_w5_levelup",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/d54dc406-f845-446f-8fe4-3f00f9c93aeb.png",
+                    "isIosAvailable": false,
+                    "name": "Level-Up Chest",
+                    "ownerOrganization": {
+                      "id": "9333bdab-b0ac-423a-996e-7412b5f4936a",
+                      "name": "Donut Interactive Kft."
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2026-12-18T17:58:59.999Z",
+              "id": "fa4ef1e9-edbc-11f1-bce1-0a58a9feac02",
+              "name": "1 hour: Level-Up Chest",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 60,
+              "requiredSubs": 0,
+              "startAt": "2026-12-11T18:00:00Z"
+            },
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-11T18:00:00Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "1682785652",
+                      "name": "Stonestorm"
+                    },
+                    "id": "9333bdab-b0ac-423a-996e-7412b5f4936a_CUSTOM_ID_ss_w5_nyang",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/959a003b-0744-454a-8f9f-73b60aed273a.png",
+                    "isIosAvailable": false,
+                    "name": "Nyang Hoard Chest",
+                    "ownerOrganization": {
+                      "id": "9333bdab-b0ac-423a-996e-7412b5f4936a",
+                      "name": "Donut Interactive Kft."
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2026-12-18T17:58:59.999Z",
+              "id": "ff74b5cb-edbc-11f1-be16-0a58a9feac02",
+              "name": "2 hours: Nyang Hoard Chest",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 120,
+              "requiredSubs": 0,
+              "startAt": "2026-12-11T18:00:00Z"
+            }
+          ],
+          "webUrl": "https://dropsalerts.com/drops/stonestorm#campaign-fd2cb06a-2f70-4133-9aac-6b051b4c9f26",
+          "changedAt": "2026-12-10T18:04:02.473Z",
+          "version": 1
+        }
+      ],
+      "startAt": "2026-12-04T18:00:00.000Z"
+    },
+    {
+      "endAt": "2027-01-05T18:59:59.999Z",
+      "gameBoxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/515025-120x160.jpg",
+      "gameDisplayName": "Overwatch",
+      "gameId": "515025",
+      "rewards": [
+        {
+          "accountLinkURL": "https://account.battle.net/connections",
+          "allow": {
+            "isEnabled": false
+          },
+          "description": "A mystery is unraveling in Overwatch Season 6. Leave no stone unturned with Hudson, a new high-mobility Damage Hero and Omnic detective built to close the distance and stay on the move. Follow the trail into a four-week 6v6 Role Queue Competitive mini-season, explore the newly reworked Blizzard World, and track down surprises and dust up clues hidden throughout the season. Winter Wanderland brings in the cheerwith a Hudson-centered meta event and the return of Mischief & Magic Wonderland. Finally a new Ashe Mythic Hero Skin, Zarya Mythic Weapon Skin, seasonal cosmetics, and more will reward your eagle-eyed investigation. Pay attention, every discovery could be a clue to what comes next.",
+          "detailsURL": "https://us.forums.blizzard.com/en/overwatch/t/season-6-chasing-shadows-launch-twitch-drops/1049473",
+          "endAt": "2027-01-05T18:59:59.999Z",
+          "eventBasedDrops": [],
+          "firstSeenAt": "2026-12-08T18:58:02.180Z",
+          "game": {
+            "displayName": "Overwatch",
+            "id": "515025",
+            "slug": "overwatch-2"
+          },
+          "id": "fab4deeb-303d-44cb-84db-a077475dd537",
+          "imageURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/CAMPAIGN/d085b180-1eb9-45c6-a74c-f95891b808ad.png",
+          "name": "S6: Chasing Shadows",
+          "owner": {
+            "id": "9620a89d-b07c-4160-a851-ae832fa6985e",
+            "name": "Blizzard"
+          },
+          "startAt": "2026-12-08T19:00:00Z",
+          "status": "ACTIVE",
+          "timeBasedDrops": [
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-08T18:42:54.594Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "515025",
+                      "name": "Overwatch"
+                    },
+                    "id": "9620a89d-b07c-4160-a851-ae832fa6985e_CUSTOM_ID_2165341",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/c6b90eb2-24bf-4a18-8141-9a4e757e36ed.png",
+                    "isIosAvailable": false,
+                    "name": "Pachiqueen Avatar",
+                    "ownerOrganization": {
+                      "id": "9620a89d-b07c-4160-a851-ae832fa6985e",
+                      "name": "Blizzard"
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2027-01-05T18:59:59.999Z",
+              "id": "7234bcd3-f337-11f1-ad03-0a58a9feac02",
+              "name": "Pachiqueen Avatar",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 180,
+              "requiredSubs": 0,
+              "startAt": "2026-12-08T19:00:00Z"
+            },
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-08T18:43:36.363Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "515025",
+                      "name": "Overwatch"
+                    },
+                    "id": "9620a89d-b07c-4160-a851-ae832fa6985e_CUSTOM_ID_2165342",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/5760085a-8544-459f-86bb-3e53743efa87.png",
+                    "isIosAvailable": false,
+                    "name": "Pachimattra Avatar",
+                    "ownerOrganization": {
+                      "id": "9620a89d-b07c-4160-a851-ae832fa6985e",
+                      "name": "Blizzard"
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2027-01-05T18:59:59.999Z",
+              "id": "7f00a147-f337-11f1-85f0-0a58a9feac02",
+              "name": "Pachimattra Avatar",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 600,
+              "requiredSubs": 0,
+              "startAt": "2026-12-08T19:00:00Z"
+            },
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-08T18:41:53.289Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "515025",
+                      "name": "Overwatch"
+                    },
+                    "id": "9620a89d-b07c-4160-a851-ae832fa6985e_CUSTOM_ID_2165340",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/05e247bb-6e68-446e-a870-953b7195a848.png",
+                    "isIosAvailable": false,
+                    "name": "Kirimari Avatar",
+                    "ownerOrganization": {
+                      "id": "9620a89d-b07c-4160-a851-ae832fa6985e",
+                      "name": "Blizzard"
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2027-01-05T18:59:59.999Z",
+              "id": "bcc359fa-f336-11f1-883a-0a58a9feac02",
+              "name": "Kirimari Avatar",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 60,
+              "requiredSubs": 0,
+              "startAt": "2026-12-08T19:00:00Z"
+            },
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-06-16T16:40:27.997Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "515025",
+                      "name": "Overwatch"
+                    },
+                    "id": "9620a89d-b07c-4160-a851-ae832fa6985e_CUSTOM_ID_2110811",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/ee0d34d7-fab4-4d5b-b751-b98b3bbc4ea4.png",
+                    "isIosAvailable": false,
+                    "name": "RoT Lootbox",
+                    "ownerOrganization": {
+                      "id": "9620a89d-b07c-4160-a851-ae832fa6985e",
+                      "name": "Blizzard"
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2027-01-05T18:59:59.999Z",
+              "id": "bcd6a7cf-f337-11f1-87d6-0a58a9feac02",
+              "name": "Lootbox",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 360,
+              "requiredSubs": 0,
+              "startAt": "2026-12-08T19:00:00Z"
+            },
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-06-16T16:41:15.25Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "515025",
+                      "name": "Overwatch"
+                    },
+                    "id": "9620a89d-b07c-4160-a851-ae832fa6985e_CUSTOM_ID_2110810",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/15b7dce8-26a2-4b27-91a2-892551834013.jpeg",
+                    "isIosAvailable": false,
+                    "name": "RoT Epic Lootbox",
+                    "ownerOrganization": {
+                      "id": "9620a89d-b07c-4160-a851-ae832fa6985e",
+                      "name": "Blizzard"
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2027-01-05T18:59:59.999Z",
+              "id": "c4b156df-f337-11f1-95c9-0a58a9feac02",
+              "name": "Epic Lootbox",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 900,
+              "requiredSubs": 0,
+              "startAt": "2026-12-08T19:00:00Z"
+            }
+          ],
+          "webUrl": "https://dropsalerts.com/drops/overwatch#campaign-fab4deeb-303d-44cb-84db-a077475dd537",
+          "changedAt": "2026-12-08T18:58:02.180Z",
+          "version": 1
+        }
+      ],
+      "startAt": "2026-12-08T19:00:00.000Z"
+    },
+    {
+      "endAt": "2026-12-18T10:59:59.999Z",
+      "gameBoxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/1702520304_IGDB-120x160.jpg",
+      "gameDisplayName": "Path of Exile 2",
+      "gameId": "1702520304",
+      "rewards": [
+        {
+          "accountLinkURL": "",
+          "allow": {
+            "isEnabled": false
+          },
+          "description": "Celebrate the Full Release of Path of Exile 2 with us! Watch and Subscribe to your favourite creators to earn the Caged Hatching Back Attachment and Corruption Harvester Pet.",
+          "detailsURL": "https://www.pathofexile.com/twitchdrops",
+          "endAt": "2026-12-18T10:59:59.999Z",
+          "eventBasedDrops": [],
+          "firstSeenAt": "2026-12-11T01:24:02.627Z",
+          "game": {
+            "displayName": "Path of Exile 2",
+            "id": "1702520304",
+            "slug": "path-of-exile-2"
+          },
+          "id": "8ceeb94f-d511-47b5-a62b-4ba3446f19ab",
+          "imageURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/CAMPAIGN/5f840bfe-49dd-4b62-ba32-25742196dd98.png",
+          "name": "PoE 2 1.0 Drops Week 1",
+          "owner": {
+            "id": "f751ba67-7c8b-4c41-b6df-bcea0914f3ad",
+            "name": "Grinding Gear Games"
+          },
+          "startAt": "2026-12-11T19:00:00Z",
+          "status": "UPCOMING",
+          "timeBasedDrops": [
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-11T19:00:00Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "1702520304",
+                      "name": "Path of Exile 2"
+                    },
+                    "id": "f751ba67-7c8b-4c41-b6df-bcea0914f3ad_CUSTOM_ID_CorruptionHarvesterPet",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/90189cea-bf7c-402a-ab71-3693d4dc3193.png",
+                    "isIosAvailable": false,
+                    "name": "Corruption Harvester Pet",
+                    "ownerOrganization": {
+                      "id": "f751ba67-7c8b-4c41-b6df-bcea0914f3ad",
+                      "name": "Grinding Gear Games"
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2026-12-18T10:59:59.999Z",
+              "id": "a341d792-f4ff-11f1-8b2f-0a58a9feac02",
+              "name": "Corruption Harvester Pet",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 0,
+              "requiredSubs": 2,
+              "startAt": "2026-12-11T19:00:00Z"
+            },
+            {
+              "benefitEdges": [
+                {
+                  "benefit": {
+                    "createdAt": "2026-12-11T19:00:00Z",
+                    "distributionType": "DIRECT_ENTITLEMENT",
+                    "entitlementLimit": 1,
+                    "game": {
+                      "id": "1702520304",
+                      "name": "Path of Exile 2"
+                    },
+                    "id": "f751ba67-7c8b-4c41-b6df-bcea0914f3ad_CUSTOM_ID_CagedHatchlingBackAttachment",
+                    "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/f5c82872-52bb-4233-95b9-d01c7da5a9a9.png",
+                    "isIosAvailable": false,
+                    "name": "Caged Hatchling",
+                    "ownerOrganization": {
+                      "id": "f751ba67-7c8b-4c41-b6df-bcea0914f3ad",
+                      "name": "Grinding Gear Games"
+                    }
+                  },
+                  "entitlementLimit": 1
+                }
+              ],
+              "endAt": "2026-12-18T10:59:59.999Z",
+              "id": "d7586392-f4f2-11f1-a069-0a58a9feac02",
+              "name": "Caged Hatchling",
+              "preconditionDrops": null,
+              "repeat": null,
+              "requiredMinutesWatched": 180,
+              "requiredSubs": 0,
+              "startAt": "2026-12-11T19:00:00Z"
+            }
+          ],
+          "webUrl": "https://dropsalerts.com/drops/path-of-exile-2#campaign-8ceeb94f-d511-47b5-a62b-4ba3446f19ab",
+          "changedAt": "2026-12-11T01:24:02.627Z",
+          "version": 1
+        }
+      ],
+      "startAt": "2026-12-11T19:00:00.000Z"
+    }
+  ],
+  "refreshedAt": "2026-12-11T08:05:01.815Z",
+  "rateLimit": {
+    "limit": 1,
+    "remaining": 0,
+    "resetAt": "2026-12-11T08:10:21.684Z"
+  }
+}
