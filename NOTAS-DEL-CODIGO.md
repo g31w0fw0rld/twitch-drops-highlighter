@@ -2925,3 +2925,75 @@ inventario. Con ellos se fueron sus claves i18n.
 El DOM no dio nada, pero la API puede haber llegado ya: se
 pinta lo que haya en vez de dejar el panel en blanco.
 ```
+
+## Nota 106
+
+Junto a: `` function _campañaDelEnlaceDelInventario(a) { ``
+
+```text
+EL NOMBRE DE UNA CAMPAÑA EN EL INVENTARIO LLEVA AL LISTADO, COMO SU TARJETA
+Pedido el 2026-12-12. En el inventario, el nombre de cada campaña («S6: Chasing
+Shadows») es un enlace de Twitch a /drops/campaigns?dropID=<uuid>. Esa pagina
+abre el listado arriba del todo: no desplaza hasta la campaña ni toca el panel,
+asi que habia que buscarla a mano. La tarjeta del panel ya sabia hacerlo —va a
+«Todas las campañas», enfoca la campaña en la pagina y la tarjeta en el panel—,
+y el usuario pidio que el enlace hiciera exactamente eso.
+
+Por eso no hay camino propio: se llama a _goToCampaignsPage con la marca de
+«vino del panel», que es lo que hace el clic de la tarjeta. Lo unico nuevo es
+traducir el id del enlace al titulo de la tarjeta, que es por lo que cruza todo
+lo demas (_focusPendingCampaign en la pagina, _aplicarFocoPanel en el panel).
+Ese titulo se compone igual que el de la tarjeta —juego, o nombre de la campaña
+si no hay juego, y dueño: «Overwatch - Blizzard»— y se apunta por id en la misma
+pasada que el estado, ANTES del filtro de keywords: el enlace puede ser de una
+campaña que no casa con ninguna, y entonces se enfoca en la pagina aunque no
+haya tarjeta que marcar. El enlace es de la SUB-campaña y el foco va al juego,
+igual que la tarjeta: la pagina las agrupa asi.
+
+Las REWARD CAMPAIGNS van por el mismo camino (corregido el mismo dia, a la
+primera prueba): el inventario enlaza «Pokémon Holiday Collection» igual, con
+el id de la reward campaign en dropID, y la primera version solo apuntaba la
+rama de drops, asi que ese clic seguia abriendo el listado arriba. Ahora
+_apiDestinoPorId ({ title, status }) lo llenan las dos ramas. La de recompensas
+apunta `tituloRc` —nombre y juego, o nombre y MARCA si `game` llega a null—,
+que es la misma variable que despues hace de clave de su tarjeta, para que no
+puedan divergir. Su estado sale de las fechas (startsAt/endsAt): su `status`
+llega «UNKNOWN» aun estando viva (ver el bucle). Abierta si ya empezo y no ha
+acabado; si no, sin estado, que busca en los dos lados de la pagina en vez de
+suponer uno.
+
+QUE TWITCH TRADUZCA EL NOMBRE SI ESTORBA, y se tardo una vuelta en verlo.
+Comprobado en Chrome el 2026-12-12: la API que lee el script da el nombre de las
+reward campaigns en INGLES («Pokémon Holiday Collection»; la tarjeta del panel en
+el inventario se titula «Pokémon Holiday Collection - Pokemon», y la cache de
+Apollo de la propia pagina lo guarda igual), pero la fila de «Todas las
+campañas» lo pinta traducido: «Colección navideña de Pokémon» / «Pokemon». Al
+llegar, ni el titulo entero ni su primera mitad casan, asi que la pagina se
+quedaba arriba y el panel sin marcar —con el enlace y con la tarjeta, que lleva
+el mismo titulo—. Lo que engaño la primera vez: en la pagina de campañas la
+tarjeta es la del DOM, con el titulo traducido, y trae los premios de la API
+porque _findEntryForTitle cruza por la marca (_brandScore). Parecia que la API
+hablaba español y era el cruce por marca.
+
+La salida es esa misma marca: `marca` (juego o marca, la segunda mitad del
+titulo, la que Twitch no traduce) viaja aparte en el destino —la llevan
+_apiDestinoPorId y las tarjetas de recompensas de la API— y es la ultima red de
+_findPageHeaderByTitle (la fila cuyo segundo <p> es esa marca entera) y de
+_aplicarFocoPanel (la tarjeta cuya segunda mitad lo es). En los dos sitios solo
+si hay UNA: con dos, elegir seria adivinar. Las campañas de drops no la llevan:
+su titulo es «juego - dueño» y el juego no se traduce.
+
+El inventario, ademas, no titula todas igual que la API: la 668eb1c7 sale ahi
+como «Evoluciones» y la API la llama «Pokémon Holiday Collection» (es una de las
+cuatro con ese nombre, la del Empoleon). Da igual: el enlace lleva el id.
+
+Se deja el enlace de Twitch tal cual cuando:
+  · el clic lleva ctrl/cmd/shift/alt o no es el boton izquierdo —abrir en otra
+    pestaña lo decide el navegador—;
+  · la API aun no ha llegado o ya no devuelve esa campaña (una cerrada hace
+    dias sigue en el inventario y deja de salir en ViewerDropsDashboard): sin
+    titulo no hay a donde ir, y su pagina es mejor que un clic que no hace nada;
+  · no esta la pestaña «Todas las campañas», que es el enlace que se pulsa.
+El enlace de «canal en vivo que participe» tambien lleva dropID (lo escribe
+este script), pero apunta a /directory/ y SEL_CAMP_LINK lo deja fuera.
+```
