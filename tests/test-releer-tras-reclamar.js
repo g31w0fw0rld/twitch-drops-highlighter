@@ -15,6 +15,7 @@
 //      lleva la palabra, pero es un <span>— ni con un <button> «Reclamar» DENTRO del panel,
 //      que es lo que la exclusion del oyente deja fuera;
 //   D. una tanda de reclamos seguidos acaba en UNA sola consulta.
+// (E, F y G, del 2026-10-16, y H, del 2026-12-13, llevan su explicacion junto al caso.)
 //
 // CONTROL DE SENSIBILIDAD (A y B comprueban que algo cambia, pero C y D que algo NO pasa):
 //     git show HEAD:twitch-drops-highlighter.user.js > /tmp/pub.js
@@ -278,6 +279,44 @@ function comprobarAntes(r) {
         comprobar(consultasDeInventario(r) === 4, 'carga, relectura y dos reintentos, ni uno mas — ' + consultasDeInventario(r));
         const chip = chipDelTramo(r.w);
         comprobar(!!chip && /🎁/.test(chip.texto), 'y el chip sigue diciendo la verdad: 🎁 — ' + (chip && chip.texto));
+    }
+
+    console.log('\n=== H. la relectura llega sin la campaña en curso y con el premio en el historial ===');
+    // Reportado el 2026-12-13 con Overwatch S6, cinco tramos reclamados de golpe: al reclamar
+    // el ultimo, Twitch saca la campaña de «en curso» y apunta los premios en
+    // `earnedDropRewards`. La entrada vieja de `_inventoryProgress` (cumplido, sin reclamar)
+    // seguia ahi, cerraba el cruce con el historial y dejaba el 🎁 hasta recargar; una pestaña
+    // abierta despues, con los mismos datos de Twitch, pintaba ✓ en los cinco.
+    // Control: con la 1.3.43 (TW_SCRIPT=<copia de HEAD>) el chip se queda en 🎁.
+    {
+        const estado = { reclamado: false };
+        const completada = () => ([{
+            data: { currentUser: { inventory: {
+                dropCampaignsInProgress: [],
+                gameEventDrops: [],
+                earnedDropRewards: { edges: [{ node: {
+                    id: BENE, status: 'CLAIMED', campaign: { id: CAMP },
+                    item: { id: BENE, name: NOMBRE, distributionType: 'DIRECT_ENTITLEMENT' }
+                } }] }
+            } } }
+        }]);
+        const r = await run({
+            cargaUnica: true, waitMs: 8000, keywords: ['rocket league'], ocultarCerrados: false,
+            gql: {
+                ViewerDropsDashboard: dashboard, DropCampaignDetails: detalles,
+                Inventory: (c) => estado.reclamado ? completada() : inventario(estado)(c),
+                DropsPage_ClaimDropRewards: respuestaReclamo
+            }
+        });
+        comprobarAntes(r);
+        estado.reclamado = true;
+        await reclamarPorGql(r.w);
+        await espera(r.w, 2500);
+        const despues = chipDelTramo(r.w);
+        comprobar(!!despues && despues.tachado && /✓/.test(despues.texto) && !/🎁/.test(despues.texto),
+            'a los 2,5 s: ✓, tachado y sin 🎁, por el historial — ' + (despues && despues.texto));
+        comprobar(consultasDeInventario(r) === 2,
+            'con una sola relectura: lo que queda en curso no trae nada cumplido — ' + consultasDeInventario(r));
     }
 
     console.log(fallos === 0 ? '\nTODO EN VERDE' : '\n' + fallos + ' COMPROBACIONES EN ROJO');

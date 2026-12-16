@@ -86,7 +86,9 @@ const descartados = (w) => lista(w, 'twitch_inventory_deleted_drops');
     console.log('\n=== «Restablecer alertas y ocultos», diciendo que si ===');
     if (reset) clic(w, reset);
     await espera(w, 300);
-    const si = botonDelModal(w, 'Si');
+    // «Sí» con tilde desde que se corrigieron las del diccionario es; «Si» para poder
+    // correr el test contra una copia anterior del script (TW_SCRIPT).
+    const si = botonDelModal(w, 'Sí') || botonDelModal(w, 'Si');
     comprobar(!!si, 'vuelve a preguntar');
     if (si) clic(w, si);
     await espera(w, 1000);

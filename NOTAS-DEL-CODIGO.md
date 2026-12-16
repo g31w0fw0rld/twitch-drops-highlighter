@@ -8,6 +8,12 @@ línea «Más en NOTAS-DEL-CODIGO.md, nota N»; aquí está el comentario entero
 Cada nota dice junto a qué línea de código va, para encontrarla aunque cambien los números de línea.
 Los comentarios cortos siguen en el script.
 
+El 2026-12-14 vino la segunda tanda, la misma que en Kick: con los catorce idiomas que entraron el
+2026-12-13 (de 16 a 30) el script pesaba 907 KB, y las notas 107 en adelante son los comentarios que
+aún tenían cinco líneas o más. Los títulos de sección (raya, título, raya) se quedan en el código y
+se mueve lo que va debajo. En el mismo cambio la sangría del script pasó de cuatro espacios a un
+tabulador, que ahorró otros 104 KB sin quitar nada.
+
 ## Nota 1
 
 Junto a: `` let _onDropClaimed = null; // lo pone el script cuando ya puede releer el inventario ``
@@ -99,6 +105,15 @@ quito por borrar avisos sin verlos. A mano esta «Restablecer alertas y ocultos�
 
 Una campaña de drops dura semanas: a los 60 dias sin actualizarse la
 entrada ya no describe nada vivo, este vista o no.
+
+SALVO QUE SIGA VIVA. Hay campañas de mas de 60 dias —la Great Ball de tiempo
+duro ~67— y la marca de tiempo solo se mueve cuando la campaña cambia o la
+marcas como vista. Podada viva, la siguiente lectura de la API no la
+encontraba y la daba por nueva: 🔔, «(N)» en el titulo y pitido. Ahora la
+edad solo poda lo que la API ya no lista (ver _avisoDeCampañaViva), y antes de
+que la API conteste —o si no contesto nadie, ni GQL ni la API publica— no se
+poda por edad: todavia no se sabe que sigue viva.
+El tope de 200 entradas no cambia.
 ```
 
 ## Nota 4
@@ -615,7 +630,7 @@ dice cual de las tres fue, y tachar las tres seria marcar de mas.
 
 ## Nota 25
 
-Junto a: `` if (!(drop.id && _inventoryProgress[drop.id])) { ``
+Junto a: `` if (!(drop.id && _dropIdsDeLaUltimaLectura.has(drop.id))) { ``
 
 ```text
 El cruce por benefit es un RECURSO, no la fuente buena, y solo vale
@@ -645,6 +660,19 @@ con ✓ nada mas aparecer, y solo se corregian al empezar a ver stream —al
 entrar la campaña en el inventario, este bloque deja de opinar—. Por eso el
 cruce va acotado a la campaña del tramo: la misma recompensa concedida en
 la edicion del año pasado ya no dice nada de la de este.
+
+«Estar en el inventario» se pregunta a la ULTIMA lectura
+(`_dropIdsDeLaUltimaLectura`), no a `_inventoryProgress`, que no se vacia
+nunca. Hasta 1.3.43 se preguntaba a `_inventoryProgress`, y fallaba justo
+al reclamar lo ultimo de una campaña: Twitch la saca de «en curso» y apunta
+los premios en `earnedDropRewards`, pero la entrada vieja (cumplido, sin
+reclamar) seguia ahi, este cruce no llegaba a mirarse y el 🎁 se quedaba
+hasta recargar. Visto el 2026-12-13 con Overwatch S6, cinco tramos
+reclamados de golpe: la pestaña que reclamo pintaba 🎁 en los cinco y otra
+abierta despues, con los mismos datos de Twitch, ✓ en los cinco.
+`_isDropEarned` pregunta lo mismo, por la misma razon: un tramo que ya no
+esta en ninguna campaña en curso no tiene boton que pulsar. Test:
+`test-releer-tras-reclamar.js`, caso H.
 ```
 
 ## Nota 26
@@ -661,8 +689,8 @@ Desde 24 h, con DIAS: «157h 22m» obligaba a dividir de cabeza, y pasa a
 no solo alli porque el tooltip, el «te faltan» y la ⏱ dicen la misma cifra, y
 un dato escrito de dos formas acaba pareciendo dos datos.
 
-Solo `d`, sin semanas ni años, y es a proposito: d/h/m se leen igual en los 16
-idiomas —h y m ya iban sin traducir a ninguno—, mientras que una semana pediria
+Solo `d`, sin semanas ni años, y es a proposito: d/h/m se leen igual en todos
+los idiomas —h y m ya iban sin traducir a ninguno—, mientras que una semana pediria
 su letra en cada idioma (w, sem, Wo., нед…). Y un año de visualizacion no lo
 pide ningun drop. Las partes a cero se callan: «1d», «2d 5m».
 ```
@@ -2996,4 +3024,1390 @@ Se deja el enlace de Twitch tal cual cuando:
   · no esta la pestaña «Todas las campañas», que es el enlace que se pulsa.
 El enlace de «canal en vivo que participe» tambien lleva dropID (lo escribe
 este script), pero apunta a /directory/ y SEL_CAMP_LINK lo deja fuera.
+```
+
+## Nota 107
+
+Junto a: `` const LEGACY_GQL_STORAGE_KEY = '__twitch_gql_state__'; ``
+
+```text
+=============================================
+GQL STATE CAPTURE (runs before page loads)
+=============================================
+El token OAuth y el client-integrity viven SOLO en memoria: persistirlos en
+localStorage los dejaba legibles de forma durable por cualquier otro script,
+extension o XSS que corriera en twitch.tv, y sobrevivian al cierre del
+navegador. El interceptor de fetch los recaptura en cada carga de pagina,
+asi que no hay nada que guardar.
+```
+
+## Nota 108
+
+Junto a: `` if (options?.body == null && url && typeof url === 'object' && typeof url.clone === 'function') { ``
+
+```text
+Y EL CUERPO TAMBIEN PUEDE VENIR DENTRO DEL `Request`, igual que las
+cabeceras de arriba: con `fetch(new Request(url, init))` las opciones no
+existen y el reclamo pasaba sin verse, dejando solo el respaldo del clic.
+Se lee de una COPIA y antes de mandarlo: el cuerpo de un Request se consume
+una sola vez, y el que se manda tiene que llegar entero a Twitch.
+```
+
+## Nota 109
+
+Junto a: `` da: { ``
+
+```text
+Los catorce de abajo entraron el 2026-12-13: son los que la lista de idiomas de
+Twitch ofrecia y el script no. Los botones y pestañas de Twitch que cita
+scriptInfoDescriptionText salen literales de su propio catalogo de traducciones
+(el modulo `messages` de cada idioma), no traducidos aqui: el lector los busca en
+su pantalla. El tailandes no cierra frases con punto: las separa con \n, que es
+lo que _splitSentences cuenta como fin de frase.
+```
+
+## Nota 110
+
+Junto a: `` function _splitKeywords(list) { ``
+
+```text
+---------------------------------------------
+Keywords positivas y negativas
+---------------------------------------------
+Las negativas viven en la MISMA lista, con un `-` delante, para que se
+editen, se borren y se guarden por los caminos que ya existen: chips,
+edicion en bloque, reinicio. Se separan al usarlas, nunca al guardarlas,
+asi que el almacenamiento sigue siendo un array de cadenas y una version
+vieja del script leeria "-fortnite" como una keyword que no casa con
+nada, que es el fallo inofensivo.
+```
+
+## Nota 111
+
+Junto a: `` function _hasNegativeKeyword(searchText) { ``
+
+```text
+La mitad negativa de _matchesKeywords, suelta. Hace falta aparte porque «no
+casa» tiene dos motivos que NO son intercambiables: no haber encontrado
+ninguna positiva —que otra fuente todavia puede desmentir, ver
+_apiEntryForCard— o haber encontrado una negativa, que es una orden y no
+admite segunda opinion.
+```
+
+## Nota 112
+
+Junto a: `` function _avisoDeCampañaViva(n) { ``
+
+```text
+UNA CAMPAÑA QUE SIGUE VIVA NO CADUCA POR EDAD. La marca de tiempo solo se mueve
+cuando cambia la campaña o la marcas como vista, y hay campañas de mas de 60 dias
+(la Great Ball de tiempo duro ~67): podada viva, la siguiente lectura de la API
+la tomaba por nueva y sonaba la alarma. Sin la API todavia no se sabe que sigue
+viva, asi que hasta entonces no se poda por edad, solo por cantidad. Y lo mismo
+si no contesto nadie (_apiSinDatos): una lista vacia no dice que hayan cerrado.
+```
+
+## Nota 113
+
+Junto a: `` const _apiRecompensasPorCampaña = {}; ``
+
+```text
+LO QUE REPARTE CADA CAMPAÑA DE DROPS, por su id: los nombres de sus tramos y de
+sus recompensas, con la misma clave que los nombres de campaña. Sale de
+`DropCampaignDetails`, que solo se pide para las campañas que casan con tus
+keywords (y sus hermanas): de las demas no hay dato y su homonimia se queda sin
+desempatar, como antes.
+```
+
+## Nota 114
+
+Junto a: `` const _apiDestinoPorId = {}; ``
+
+```text
+EL TITULO DE SU TARJETA DEL PANEL Y SU ESTADO, POR ID DE CAMPAÑA (2026-12-12):
+{ title, status, marca }. Lo pide el enlace de cada campaña en el inventario, que
+lleva el id y no el titulo (ver _campañaDelEnlaceDelInventario). Lo llenan las DOS
+ramas, drops y reward campaigns («Pokémon Holiday Collection»), porque el
+inventario enlaza las dos igual; `marca` solo la de recompensas (ver
+_findPageHeaderByTitle). Se apunta ANTES del filtro de keywords: el enlace puede
+ser de una campaña que no casa con ninguna.
+```
+
+## Nota 115
+
+Junto a: `` reject('GQL state timeout — token: ' + (_gqlState.token ? 'si' : 'NO') ``
+
+```text
+Que pieza falto, y no un «timeout» a secas: es lo unico que
+distingue un interceptor que no ve pasar nada (faltan las dos)
+de una pagina que no pide integrity (falta solo esa). Reportado
+el 2026-10-15: en movil, y en escritorio simulando movil, la
+consulta fallaba y no se sabia por que.
+```
+
+## Nota 116
+
+Junto a: `` const GQL_TIMEOUT_MS = 15000; ``
+
+```text
+GQL request helper
+UNA RESPUESTA CON ERRORES Y SIN DATOS ES UN FALLO, NO UNA LISTA VACIA. Un hash que
+Twitch ya no reconoce (`PersistedQueryNotFound`) llega como JSON con `errors`, y
+`res.json()` no lanza; un estado HTTP de error tampoco se miraba. Asi que todo
+seguia como si Twitch hubiera contestado «no hay nada»: el panel decia «no hay
+campañas» y nunca pasaba al respaldo. Ahora lanza, y quien llama decide (ver
+fetchDropsFromAPI). Lo que trae errores Y datos —un campo suelto que falla— se
+devuelve tal cual y se avisa.
+```
+
+## Nota 117
+
+Junto a: `` const GRUPOS_SEL = 'id rewardGroups { id progressCriteria { repeatableConfig { repeatableTimes } } ' ``
+
+```text
+EL ESTADO DE LOS GRUPOS DE LAS REWARD CAMPAIGNS (ver _estadoDeGrupos), en UNA
+peticion para todas las del panel, con un alias por campaña. Es una consulta en
+texto, como la del id de la cuenta: no hay hash que se quede viejo. Probado el
+2026-11-26 desde la pagina con tres campañas y un id inventado: las tres
+contestan y la inventada llega como `null`, sin tumbar a las demas.
+
+Los ids van escritos dentro de la consulta, asi que solo pasan los que tienen
+forma de uuid.
+```
+
+## Nota 118
+
+Junto a: `` let _claimedDropIds = new Set(); ``
+
+```text
+Ids de lo ya reclamado. Son dos conjuntos porque hay dos formas de saberlo
+y cubren casos distintos: `self.isClaimed` marca el tramo dentro de una
+campaña que sigue EN CURSO, mientras que `gameEventDrops` es la lista de
+recompensas ya concedidas, que sobrevive aunque la campaña deje de estar en
+curso por haberla completado.
+```
+
+## Nota 119
+
+Junto a: `` let _claimedBenefitsByCampaign = new Set(); ``
+
+```text
+El mismo historial, pero con la campaña pegada: "campaignId|benefitId". Existe
+porque un benefit.id se REUTILIZA entre ediciones de la misma campaña, asi que
+el conjunto plano de arriba no distingue «ya lo tienes» de «tuviste el del año
+pasado». Ver _isDropClaimed, que explica el caso con nombres y fechas.
+
+Solo lo alimenta `earnedDropRewards`, que es el unico que dice de que campaña
+salio cada cosa; `gameEventDrops` llega sin campaña y no se puede acotar. No se
+pierde nada: en el volcado del 2026-08-11 sus 18 ids estaban TODOS tambien en
+earnedDropRewards, que es el historial completo. Sigue en el plano por si acaso.
+```
+
+## Nota 120
+
+Junto a: `` if (!inv) { ``
+
+```text
+NO SE PUDO LEER NO ES «NO TIENES NADA». `_gqlGetInventory` devuelve null
+cuando ningun hash contesto, y tratarlo como un inventario vacio apagaba el
+aviso de «sin inventario» y, en la relectura tras reclamar, devolvia el 🎁 a
+lo ya cobrado (los tramos siguen en `_inventoryProgress`). Se conserva la
+lectura anterior; si no habia ninguna, el aviso sigue diciendolo.
+```
+
+## Nota 121
+
+Junto a: `` const reclamadosEnCurso = []; ``
+
+```text
+Los tramos que Twitch MISMO da por reclamados, con su campaña. Es el
+unico control positivo que hay del acotado por campaña: un tramo
+reclamado tiene que constar en el historial bajo SU campaña, asi que
+si no consta, los dos lados hablan de espacios de id distintos. Ver
+el centinela, mas abajo.
+```
+
+## Nota 122
+
+Junto a: `` if (c?.id && (c.status || c.endAt)) { ``
+
+```text
+EL ESTADO, SI ESTA CONSULTA LO TRAE, y sale gratis: esta respuesta
+ya esta pagada. Importa porque `ViewerDropsDashboard` deja de
+devolver una campaña poco despues de que cierre y aun asi la
+campaña sigue en tu inventario (ver _preguntarEstadoDeCampaña).
+
+Solo se escribe cuando hay dato de verdad: sin `status` ni `endAt`,
+`_campaignStatus` contesta 'upcoming' por descarte, y eso no es una
+lectura sino un relleno con aspecto de dato.
+```
+
+## Nota 123
+
+Junto a: `` _refreshPanelAfterLateData(); ``
+
+```text
+Los badges ya estan pintados (los nombres salen de otra consulta,
+mas rapida); este es el pase que les añade las marcas de obtenido. Y
+repinta el panel entero, no solo las tarjetas: el inventario es lo que
+hace juzgables "lo mas barato" y los filtros de estado, asi que hasta
+ahora no habia con que ordenar ni con que filtrar.
+```
+
+## Nota 124
+
+Junto a: `` const grupo = drop.groupId ? _estadoDeGrupos[drop.groupId] : null; ``
+
+```text
+LO PRIMERO, LO QUE DICE TWITCH DEL GRUPO (2026-11-26, ver
+_estadoDeGrupos). `CLAIMED` es que no queda nada que abrir —con el DVD
+Chest de GTA, las seis veces—, y eso no lo puede deducir ni el nombre ni
+la cuenta de abajo. Un grupo que se repite y no esta completo NO se tacha
+por nada mas: el historial apunta su primera concesion y la tacharia al
+primer dia. Uno que no se repite sigue al cruce por nombre, por si Twitch
+usara otro estado para «concedido»; la cuenta ya no, que es justo la
+adivinanza que el dato de Twitch sustituye.
+```
+
+## Nota 125
+
+Junto a: `` const gruposPrometidos = Number(drop.campaignGroups) || 0; ``
+
+```text
+LA CUENTA SOLO VALE SI TODAS LAS CAJAS SON LA MISMA (ver cajasIguales,
+donde se construyen estas filas). Llegar al total dice CUANTAS cajas se
+abrieron, no CUALES: con una sola caja repetida da igual, y con cajas
+distintas se tacharian las que no han dado nada. Es el caso de «GTAVI
+Launch Celebration», que tacharia el Golden Iguana con premios por ganar.
+```
+
+## Nota 126
+
+Junto a: `` function _isDropEarned(drop) { ``
+
+```text
+Ganado y sin reclamar: el tiempo ya esta hecho y solo falta pulsar. Es un
+estado propio y no un "casi": lo que le falta no es tiempo, es un clic, y
+se pierde igual que lo demas cuando la campaña cierra. Twitch no lo marca
+con ningun flag, asi que se deduce del inventario —minutos vistos contra
+los que pide el tramo—; un drop que no esta en el inventario es que su
+campaña no esta en curso, o sea que no lo tienes ganado.
+```
+
+## Nota 127
+
+Junto a: `` dayLabel: (m[4] || '').trim(), ``
+
+```text
+LA ETIQUETA DEL DIA, tal cual la escribe Twitch: «Day 1». Venia en
+el mismo texto y se tiraba, y sin ella el modal AFIRMABA algo falso:
+con 20/20 decia «100%», que se lee como «ya esta» cuando es el
+primero de tres dias. La tarjeta no miente —pone «20/20m (Day 1)»—,
+mentia el modal al quedarse con la mitad.
+
+Se copia literal y no se traduce: es texto de Twitch, no nuestro, y
+en una UI en español tambien viene en ingles. Traducirlo seria
+inventarse un dato con aspecto de dato.
+```
+
+## Nota 128
+
+Junto a: `` const TIP_SCOPE = '#twitch-drops-panel, .twitch-drop-page-mark, ' + ``
+
+```text
+Donde vive un aviso nuestro. El panel es un contenedor; las marcas de
+pagina y las filas de progreso viven dentro del DOM de Twitch, asi que van
+por su propia marca. Fuera de esto no se toca nada: un aviso de Twitch sigue
+saliendo con su componente, como hasta ahora.
+
+`[data-drop-own-tip]` es la marca de adhesion para lo que inyectamos suelto
+en la pagina, hoy el ❌ del inventario. No se le pone
+`.twitch-drop-page-mark`: esa clase se BORRA entera al empezar cada escaneo
+y se llevaria el boton por delante.
+```
+
+## Nota 129
+
+Junto a: `` function _positionTip(anchor) { ``
+
+```text
+Coloca la caja. Dos reglas segun donde viva el control, porque el sitio
+libre no esta en el mismo lado:
+  - En el PANEL, al lado del panel entero y centrada en el control. El
+    panel es estrecho y sus controles van apilados, asi que una caja encima
+    del control taparia al de arriba; anclando al panel todos los avisos
+    salen alineados en la misma columna en vez de bailar. Si a la izquierda
+    no cabe (el panel se puede arrastrar), al otro lado.
+  - En la pagina, encima del control y centrada en el, como cualquier
+    tooltip. Si arriba no cabe, debajo.
+```
+
+## Nota 130
+
+Junto a: `` function _tipDynamicText(anchor) { ``
+
+```text
+El texto de una fila de progreso se calcula al apuntarla, porque los
+minutos que faltan cambian mientras ves el stream. Se devuelve tambien para
+que el `title` guardado se actualice: asi el respaldo no se queda con una
+cifra de hace media hora.
+
+El dropID viaja en el dataset y no en un closure porque aqui ya no hay
+ninguno: el enganche es por delegacion. Puede faltar —el cruce por nombre es
+best-effort— y no pasa nada: _resolveDropProgress cae al DOM de la tarjeta,
+que es ademas la fuente autoritativa del progreso.
+```
+
+## Nota 131
+
+Junto a: `` const fromDom = _parseProgressFromCard(card); ``
+
+```text
+The DOM is authoritative for current/required: aria-valuenow and the
+"X% de N horas" text are always for THIS card and stay accurate while
+the user watches. The API is a secondary source (used only for
+metadata like reward names + image and as a fallback if the DOM can't
+be parsed). Preferring API was buggy because:
+  - the per-card dropID lookup can resolve to the wrong tier, and
+  - the API snapshot is taken once at init and grows stale.
+```
+
+## Nota 132
+
+Junto a: `` function _findPerCardWrapper(img) { ``
+
+```text
+Lo que no tiene barra propia —una baldosa de «Reclamada»— sube hasta la primera
+que encuentre, y con UNA sola campaña en curso esa era la de la pagina entera:
+el tooltip del tramo y el cursor de mano acababan en `inventory-page`. Medido
+el 2026-10-16 en el volcado del usuario. Al abarcar dos rejillas se ha salido
+de la campaña, y ahi ya no hay tarjeta que encontrar.
+```
+
+## Nota 133
+
+Junto a: `` function _findDropIDByCardName(cardWrapper) { ``
+
+```text
+Best-effort: match a per-tier card to its API entry by tier name. The
+DOM shows e.g. "Love, Reddysh" while the API exposes "Love, Reddysh
+Spray", so we match with a substring check in either direction. Returns
+the dropID (tier ID from the GQL Inventory) or null if no match. Only
+used for metadata (reward names + image); progress is read from the DOM.
+```
+
+## Nota 134
+
+Junto a: `` if (dropID) card.dataset.dropId = dropID; ``
+
+```text
+El aviso ya no se engancha aqui: lo pinta el motor por delegacion
+leyendo el `title`, igual que los del panel (ver _initOwnTooltips). Aqui
+solo se deja PUESTO ese `title`, y eso añade algo que antes no habia: si
+la caja fallara, sale el aviso del navegador en su lugar. El dropID viaja
+en el dataset porque el texto se recalcula al apuntar —los minutos que
+faltan cambian mientras ves— y ahi ya no hay closure donde leerlo.
+```
+
+## Nota 135
+
+Junto a: `` function _campaignStatus(campaign) { ``
+
+```text
+En que solapa cae una campaña. `status` es lo que dice Twitch, pero se
+contrasta con endAt: una marcada ACTIVE cuya fecha de cierre ya paso esta
+cerrada, y la fecha es el dato duro. Lo que no es ni lo uno ni lo otro
+(UPCOMING) se descarta a proposito: la pagina de campañas tampoco lo lista,
+asi que no hay solapa donde ponerlo y meterlo en Cerrados seria mentir.
+```
+
+## Nota 136
+
+Junto a: `` const _domTitleByGameId = {}; ``
+
+```text
+Titulo con el que la PAGINA llama a cada juego, indexado por id. Lo llena el
+escaneo del DOM y lo consultan la deduplicacion y la busqueda de recompensas.
+Va en un mapa aparte, y no pegado a la entrada de la API, porque las dos
+fuentes llegan por su cuenta: si se guardara en la entrada, un escaneo previo
+a la respuesta de la API no tendria donde dejarlo y el alias se perderia.
+```
+
+## Nota 137
+
+Junto a: `` const _sinEscalones = []; ``
+
+```text
+LAS QUE LLEGAN SIN ESCALONES, para cantarlas al final. Un hash de consulta
+que se queda viejo no da error: responde de menos, y eso se ve como «esta
+campaña solo da una cosa», que es una frase perfectamente creible. Ha pasado
+dos veces (los emotes en agosto, los escalones ahora) y las dos se tardo en
+ver porque nadie lo decia. Con esto, la proxima se lee en la consola.
+```
+
+## Nota 138
+
+Junto a: `` const campaignName = rc.name || ''; ``
+
+```text
+NO se filtra por `status`, y ahora se sabe por que: una reward
+campaign viva llega con `status: "UNKNOWN"` —visto el 2026-08-08 en
+«FF14 Support a Streamer», abierta y en la pagina—. Descartar lo que
+no sea ACTIVE las escondia todas. Lo que si acota es la fecha, en
+_apiItemsFor. Por eso este filtro se queda fuera; no lo reactives.
+```
+
+## Nota 139
+
+Junto a: `` const brand = rc.brand || ''; ``
+
+```text
+LA MARCA, que es la palabra por la que la gente busca esto. En las
+campañas sitewide `game` viene a NULL —las cuatro que devolvia
+`rewardCampaignsAvailableToUser` el 2026-08-26 lo traian asi—
+y el unico sitio donde aparece "Pokemon" es `brand`. Sin meterlo aqui,
+el texto filtrado de la campaña de Pokemon era "first partners
+collection" a secas: no casaba con la keyword `pokemon` y la campaña se
+descartaba ENTERA antes de mirar sus premios, asi que su tarjeta salia
+en el panel —la trae el DOM— pero sin una sola recompensa.
+```
+
+## Nota 140
+
+Junto a: `` const tituloRc = gameName ? `${campaignName} - ${gameName}` ``
+
+```text
+Key by "campaignName - gameName" for precise matching against card titles.
+Con `game` a null se usa la MARCA como segunda mitad: sin ella la
+clave quedaba en «First Partners Collection» pelada, que no se
+parece a lo que la pagina escribe en la fila («Pokémon - Pokemon»)
+por ningun lado.
+```
+
+## Nota 141
+
+Junto a: `` const marcaRc = gameName || brand; ``
+
+```text
+LA MITAD DEL TITULO QUE TWITCH NO TRADUCE: el juego o la marca. El nombre
+de la campaña llega de la API en ingles («Pokémon Holiday Collection») y
+la pagina lo pinta traducido («Colección navideña de Pokémon»), asi que al
+llegar el titulo entero no casa; la marca («Pokemon») si. Viaja con el
+destino (ver _findPageHeaderByTitle y _aplicarFocoPanel).
+```
+
+## Nota 142
+
+Junto a: `` const minutes = g.unlockRequirements?.minuteWatchedGoal || 0; ``
+
+```text
+Un tramo de 0 minutos no se filtra: hay campañas enteras que se
+desbloquean SOLO con subs (la de Audible son 1 y 2 subs), y
+quitarlas las borraria del panel. El pintado ya lo contempla —sin
+minutos no escribe coste, no escribe "0 min"—, asi que la fila
+sigue diciendo lo unico cierto: que esa recompensa existe.
+```
+
+## Nota 143
+
+Junto a: `` campaignId: rc.id || '', ``
+
+```text
+La campaña SI se guarda. Estuvo vacia mientras «acotar» solo
+significaba acotar el cruce por benefit —y sin benefits no hay
+nada que acotar, que sigue siendo cierto: con `benefitIds` vacio
+ese cruce se sale por su primera linea y esta recompensa no se
+marca por ahi—. Lo que ha cambiado es que ahora hay una segunda
+pregunta que responder con este id: QUE concedio esta campaña
+(ver _earnedRewardsByCampaign), que es lo unico que se puede
+saber de un contenedor cuyo propio id no consta en el historial.
+```
+
+## Nota 144
+
+Junto a: `` id: drop.id || '', ``
+
+```text
+Identidad del drop, para cruzarlo con el inventario y
+saber si ya esta reclamado. Se guardan las dos claves
+posibles porque el reclamado se puede mirar por tramo
+(id del drop) o por recompensa concreta (id del
+benefit), y no son intercambiables: un tramo reparte
+varios benefits de golpe.
+```
+
+## Nota 145
+
+Junto a: `` const entradas = Object.values(_apiDropNames).concat(Object.values(_apiClosedCampaigns)); ``
+
+```text
+De aqui salen LAS DOS SOLAPAS cuando entras por el inventario, asi que
+queda dicho que estados devolvio Twitch y cuantas campañas quedaron en
+cada una. Si "cerrados" sale a 0 con campañas cerradas en la web, es que
+ViewerDropsDashboard no las devuelve y hay que sacarlas de otro sitio.
+
+La cuenta de imagenes va por lo mismo: la consulta es persistida —su
+seleccion de campos la fija Twitch— asi que si un dia deja de traer
+imagen, las tarjetas de la API se quedarian sin ella en silencio.
+```
+
+## Nota 146
+
+Junto a: `` const PUBLIC_API_URL = 'https://dropsalerts.com/api/twitch/drops'; ``
+
+```text
+Public API fallback: la API publica de SunkwiBOT (github.com/SunkwiBOT/twitch-drops-api).
+Se mudo a dropsalerts.com; el host viejo, twitch-drops-api.sunkwi.com, se apaga el
+2027-05-05. La respuesta ya no es una lista sino { games, refreshedAt, rateLimit },
+y trae tambien las campañas anunciadas (UPCOMING). Sin clave admite una peticion
+cada 5 min por IP; un 429 cae en el `!resp.ok` y el panel se queda sin respaldo.
+
+POR ESO LA ULTIMA RESPUESTA BUENA SE GUARDA 5 MINUTOS. Editar una keyword o pulsar
+«Recargar drops» recarga la pagina, y con GQL caido la segunda peticion se comia el
+429. Se guarda recortada a los campos que se leen abajo: la respuesta entera trae
+los canales en directo de cada juego, que aqui no pintan nada.
+```
+
+## Nota 147
+
+Junto a: `` campaignId: '', ``
+
+```text
+La API publica SI trae el id de la campaña (`reward.id`),
+pero se deja vacio a proposito: con el, estos tramos
+entrarian en el cruce por campaña, que no se ha probado
+con estos datos. Es el respaldo y se usa solo cuando GQL
+no responde, asi que se queda con el cruce plano.
+```
+
+## Nota 148
+
+Junto a: `` function _titleScore(ct, k, compararMitades = true) { ``
+
+```text
+Find full API entry for a card title (best match wins) — returns {drops, startAt, endAt}
+`compararMitades` apaga la ultima rama —la que cruza lo que hay antes del « - »
+de los dos lados— para las entradas indexadas POR CAMPAÑA: ahi esa mitad es el
+nombre de la campaña y no el del juego, asi que compararla con la del titulo es
+comparar dos cosas distintas (ver _campaignKeyScore).
+```
+
+## Nota 149
+
+Junto a: `` function _brandScore(ct, brand) { ``
+
+```text
+La MARCA de una reward campaign, contra el titulo de la fila. Se exige que sea
+una de las dos mitades ENTERA y no una subcadena, que es lo que hace el resto
+de _titleScore: las marcas son cortas —«EA», «Audible»— y con `includes` una
+de dos letras casaria con media pagina. Puntua por su longitud para que, entre
+dos entradas que casen, gane la marca mas especifica.
+```
+
+## Nota 150
+
+Junto a: `` const score = entry.perCampaign ``
+
+```text
+Se puntua contra la clave de la API Y contra el nombre que la pagina
+le da al mismo juego: si no, una tarjeta que dice "Eventos especiales"
+no encuentra nunca la entrada "Special Events" y se queda sin chips.
+
+Y contra la MARCA, que es la unica pasarela cuando `game` viene a null:
+la fila de la pagina se titula «Pokémon - Pokemon» y la entrada de la
+API «First Partners Collection - Pokemon». Por delante no se parecen en
+nada, asi que sin esto la tarjeta no encontraba sus recompensas nunca.
+```
+
+## Nota 151
+
+Junto a: `` const minutosTexto = minutes ? `${minutes} min` : ''; ``
+
+```text
+El tooltip NO repite la palabra: `subsRequirement` ya es una frase que
+dice que esto se desbloquea suscribiendose, asi que anteponerle el
+«sub» de la etiqueta daria «sub · Se desbloquea con suscripciones, no
+viendo», que es lo mismo dicho dos veces. Cuando la cifra estaba, ese
+prefijo si aportaba; sin ella, sobra.
+
+Los minutos siguen delante porque un tramo puede pedir las dos cosas y
+esa cifra no la dice nadie mas.
+```
+
+## Nota 152
+
+Junto a: `` if ((_gruposPorCampaña[d.campaignId] || []).some(gid => { ``
+
+```text
+Y si sale de un grupo que se REPITE, tampoco: el historial apunta solo
+su primera concesion, asi que pintarla sola dice «esto y nada mas»
+cuando pueden ser seis. Ese grupo ya lleva su cuenta en su propio
+chip («GTA DVD Chest 6/6»). Reportado el 2026-11-26: el panel
+enseñaba «✓ Purple Chain» con las seis cadenas ya conseguidas.
+```
+
+## Nota 153
+
+Junto a: `` function _formatCountdown(totalMinutes) { ``
+
+```text
+Cuenta atras gruesa: para un cierre no importan los minutos salvo en la
+ultima hora. formatHoursMinutes() sigue siendo la de los tiempos de
+visualizacion, donde el minuto si cuenta.
+
+Desde 24 h tambien con dias, por la misma razon que formatHoursMinutes() y
+porque van en la misma linea: «cierra en 63 h · te faltan 1d 11h» obligaba a
+pasar una de las dos a la unidad de la otra para compararlas.
+```
+
+## Nota 154
+
+Junto a: `` if (u.minNeeded !== null && u.minNeeded < u.needed && ``
+
+```text
+El minimo solo cuando aporta, que es un caso concreto: llevarselo todo
+ya no entra en el plazo, pero el tramo mas barato si. Ahi —y solo ahi—
+"te faltan 5h" con un cierre en 4h se leeria como que no hay nada que
+hacer, y todavia se puede salvar algo. Si el total entra, el minimo no
+aporta; si no entra ni el minimo, ya lo dice "no da tiempo".
+```
+
+## Nota 155
+
+Junto a: `` function _cheapestSortKey(item) { ``
+
+```text
+Lo mas barato primero, y barato es el tramo pendiente MINIMO: responde a
+"¿que saco con el rato que tengo?", no a "¿que me cuesta terminarla?" —eso
+lo dice la ⏱ de la tarjeta—. Por eso una campaña puede subir del todo
+enseñando un ⏱ de 5 h: son dos cuentas distintas a proposito.
+
+Un tramo ya ganado vale 0 y sube del todo: no le falta tiempo, le falta un
+clic. Lo que no se puede juzgar se va al final con Infinity y conserva el
+orden de la pagina, porque sort() es estable —la misma regla que usa el
+orden por urgencia—.
+```
+
+## Nota 156
+
+Junto a: `` const LEGACY_VERSION_KEY = 'twitch_drop_script_version'; ``
+
+```text
+Aqui vivia checkAndHandleScriptVersion, que al cambiar la @version borraba
+TODAS las notificaciones. Borrar por publicar no tiene nada que ver con lo
+que el aviso dice —que una campaña cambio—, asi que una release cualquiera
+te tiraba avisos que no habias visto. Del volumen ya se encargan los topes
+de pruneNotifications (60 dias / 200 entradas), y para vaciarlas a mano
+esta el boton de «Restablecer alertas y ocultos» (antes era «Recargar drops»).
+```
+
+## Nota 157
+
+Junto a: `` function _idsGanadosSinReclamar() { ``
+
+```text
+¿Hay algun tramo al 100 % que el inventario no de por reclamado? Es la misma
+pareja de datos que pinta el 🎁: el progreso y el indice de reclamados.
+
+Sin los que Twitch concede solos (emotes, emblemas): esos no tienen boton y su
+`isClaimed` no cambia nunca, asi que contarlos aqui era pedir una relectura que no
+podia traer nada distinto —y, desde el viaje al inventario, viajar en balde—.
+```
+
+## Nota 158
+
+Junto a: `` document.addEventListener('click', (e) => { ``
+
+```text
+En captura y por delegacion: cubre el clic a mano y el `btn.click()` de la
+casilla, que tambien despacha un evento click. Los botones del propio panel
+quedan fuera: ninguno reclama nada, y el filtrado por texto de
+_esBotonDeReclamar casa con cualquier «reclamar» o «claim» que lleve la etiqueta.
+(El filtro «Sin reclamar» lleva la palabra, pero es un <span> y no llega aqui.)
+```
+
+## Nota 159
+
+Junto a: `` function removeNotificationsNotInKeywords(list) { ``
+
+```text
+Deja solo las notificaciones que siguen casando con la lista dada. Se
+llama tambien al AÑADIR una keyword y al borrar una desde su chip, no solo
+al editarlas en bloque:
+añadir una negativa tiene que llevarse por delante las notificaciones de
+lo que acaba de quedar descartado. Para una positiva es inofensivo, no
+hay nada guardado que deje de casar.
+```
+
+## Nota 160
+
+Junto a: `` const foco = document.activeElement; ``
+
+```text
+El foco se suelta ANTES de ocultar: si se queda en un boton del panel
+—el que abrio este modal—, Chrome bloquea el `aria-hidden` del panel
+(«Blocked aria-hidden on an element because its descendant retained
+focus»). Visto en la consola el 2026-10-15. El modal enfoca su propio
+boton un instante despues.
+```
+
+## Nota 161
+
+Junto a: `` maxHeight: '100%', overflowY: 'auto', boxSizing: 'border-box', ``
+
+```text
+Sin tope de altura, un modal con mucho contenido (el de informacion lo es:
+el aviso de privacidad ocupa un parrafo largo) crece por encima de la
+ventana. Y como el overlay centra con align-items:center, lo que se sale
+se sale por ARRIBA y por abajo a la vez, y la parte de arriba no se puede
+recuperar con scroll. El padding del overlay ya reserva el margen; 100% es
+su area de contenido. border-box para que el padding de la caja no se sume
+a ese 100% y lo desborde.
+```
+
+## Nota 162
+
+Junto a: `` function createReloadButton(inline = false) { ``
+
+```text
+«Recargar drops» recarga y NADA MAS. Antes vaciaba de paso la lista de avisos y
+la de descartados con la ✕, y lo primero no era inocuo: con la lista vacia,
+el siguiente escaneo da por nueva cada campaña que case con tus keywords, asi
+que recargar volvia a poner un 🔔 en todas. Lo que borra va ahora en su propio
+boton, con nombre propio y confirmacion (createResetAlertsButton).
+```
+
+## Nota 163
+
+Junto a: `` function _refreshPanelAfterLateData() { ``
+
+```text
+Los datos llegan tarde y por DOS vias independientes —las campañas por GQL y
+el inventario por su propia consulta—, asi que el primer pintado del panel se
+hace casi siempre a ciegas. Repintar solo las tarjetas NO basta: el orden, los
+filtros y la cuenta de la pestaña se DECIDEN en renderResults, y sin volver a
+pasar por ahi se quedan congelados. Ese era el fallo al recargar: badges y ✓
+recien puestos conviviendo con el orden de la pagina y un "(13/14)" de un
+filtro que ya solo deja pasar tres.
+```
+
+## Nota 164
+
+Junto a: `` if (active.length === 0 && expired.length === 0 && !_apiDataReady) { ``
+
+```text
+Sin escaneo todavia no hay tarjetas que reordenar, y renderResults pintaria
+un "no hay resultados" de un instante. El primer render ya vendra con estos
+datos, asi que aqui basta con el parcheo (que ademas no hace nada).
+
+Salvo que la API ya haya llegado: entonces SI hay tarjetas que pintar
+aunque el DOM no diera ninguna, que es justo lo que pasa en el inventario.
+Con el atajo puesto sin esta salvedad, el panel se quedaba en blanco ahi.
+```
+
+## Nota 165
+
+Junto a: `` const defs = [ ``
+
+```text
+El tooltip va solo en "lo mas barato" porque es la unica de las dos
+que sorprende: ordena por el tramo pendiente MINIMO mientras la ⏱ de
+la tarjeta enseña el MAXIMO, asi que la primera de la lista puede
+llevar un ⏱ de 5 h y parecer un error. La de urgencia ordena por
+fecha y nadie espera que coincida con un tiempo, no necesita nota.
+```
+
+## Nota 166
+
+Junto a: `` if (perPara > 1 && out.length > 1 && sentences.length % perPara === 1) { ``
+
+```text
+Una frase sola al final se va con el parrafo anterior. Con un numero impar
+de frases el agrupado la dejaba suelta, y desde la 1.3.0 la suelta era
+«16 idiomas.» —en 15 de los 16 idiomas de Twitch—, un parrafo de dos
+palabras que parecia un resto. Cada frase que se añade cambia la paridad,
+asi que no vale con cuadrar el texto: lo arregla el agrupado.
+```
+
+## Nota 167
+
+Junto a: `` if (!negative) removeNotificationsNotInKeywords(updated); ``
+
+```text
+Quitar una negativa solo puede AÑADIR coincidencias,
+asi que no hay nada que purgar. Y quitar una positiva purga
+solo lo que ya no casa con NINGUNA: borrar por la palabra
+quitada se llevaba «LEGO Batman» aunque siguiera «batman»,
+y al recargar volvia como nueva, con 🔔 y pitido.
+```
+
+## Nota 168
+
+Junto a: `` function activateTab(activeBtn, accentBorder, accentText) { ``
+
+```text
+Tab helper: activate one tab, deactivate others.
+El acento del tab activo es parametrizable para que "Drops Cerrados" se
+active en rojo (igual que en el script de Kick) en vez del morado de
+Twitch: el color refuerza que ese tab lista campanas ya cerradas, y
+coincide con el borde rojo de sus cards (renderCampaignCard con
+isActive=false). Los demas tabs siguen con el morado por default.
+```
+
+## Nota 169
+
+Junto a: `` let _capaObs = null; ``
+
+```text
+Dos observers. El de <body>, solo `childList`, ve aparecer `.tw-dialog-layer`
+—Twitch la crea al abrir el primer menu—; el de cada capa mira DENTRO, porque el
+overlay se monta ahi y el `--after-open` llega despues como cambio de clase. El
+panel no esta en ninguna capa ni es hijo de una, asi que lo que se le escribe no
+despierta a ninguno de los dos.
+```
+
+## Nota 170
+
+Junto a: `` const subs = (Number(d.subs) || 0) > 0 ? 1 : 0; ``
+
+```text
+Las subs entran en la clave y no solo los minutos —sin ellas, un
+tramo de suscripcion se copiaba como una linea sin coste—, pero entran
+como SI/NO igual que en las etiquetas: el texto ya no lleva la cifra,
+asi que separar por ella repetiria la MISMA linea tres veces en lo que
+se copia al portapapeles.
+```
+
+## Nota 171
+
+Junto a: `` if (isActive) cardActions.appendChild(_createShareButton(campaign)); ``
+
+```text
+Compartir SOLO lo que sigue abierto. Mandar una campaña cerrada es
+mandar a alguien a por algo que ya no puede conseguir, y el mensaje ni
+siquiera lo diria: el texto lleva fechas, no un "esto ya acabo".
+
+De paso se cae un fallo real. _shareTextFor saca los tramos con
+_findEntryForTitle, que busca solo en _apiDropNames —las abiertas— y
+casa por aproximacion contra el nombre del juego. Una campaña cerrada de
+un juego que ademas tiene una abierta se llevaba los tramos DE LA
+ABIERTA bajo el titulo de la cerrada.
+```
+
+## Nota 172
+
+Junto a: `` card.onclick = () => { ``
+
+```text
+Pulsar la tarjeta lleva a la campaña, este donde este.
+
+Un solo camino para los dos casos, y a proposito: la tarjeta de la API y la
+del DOM se distinguen en que una trae nodo y la otra no, y de eso ya se
+ocupa _focusCampaignOnPage. Antes cada una tenia su rama y ninguna de las
+dos enfocaba nada al venir del inventario.
+```
+
+## Nota 173
+
+Junto a: `` _goToCampaignsPage(campaign, true); ``
+
+```text
+No esta delante: se apunta el destino y se navega. Al llegar lo cobra
+_focusPendingCampaign, por la MISMA funcion que acaba de fallar aqui,
+para que los dos caminos no puedan divergir.
+
+Y con la marca de que salio de una TARJETA DEL PANEL: al llegar, el
+panel se reconstruye y la lista vuelve arriba del todo, asi que la
+tarjeta que acabas de pulsar se perderia de vista (ver _aplicarFocoPanel).
+```
+
+## Nota 174
+
+Junto a: `` const marca = _fold(String(entry.brand || '').toLowerCase().trim()); ``
+
+```text
+Y por la MARCA, por lo mismo pero al reves que en _findEntryForTitle:
+ahi la fila busca su entrada, y aqui la entrada comprueba si la fila ya
+esta delante. Las dos mitades no se parecen —«Pokémon - Pokemon» contra
+«First Partners Collection - Pokemon»—, asi que sin esto la campaña
+salia DOS veces en el panel: la fila escaneada y su propia entrada.
+```
+
+## Nota 175
+
+Junto a: `` matchedKeywords: _matchedPositiveKeywords(entry.searchText || title.toLowerCase()), ``
+
+```text
+Sobre el texto con el que SE FILTRO, no sobre el titulo (ver el
+comentario de _mergeSearchText). Vale para las dos solapas: el
+`src` de arriba ya trae la entrada buena, tambien la de Cerrados,
+que _findEntryForTitle no sabe encontrar. Se cae al titulo solo
+por si alguna entrada no lo trae.
+```
+
+## Nota 176
+
+Junto a: `` const scanned = new Set(); ``
+
+```text
+Lo escaneado manda y la API completa. Se hace aqui —y no al escanear—
+porque las dos fuentes llegan por su cuenta: repintar por cualquiera de
+las dos vuelve a pasar por este punto y el panel queda coherente.
+
+La deduplicacion es CONTRA LAS DOS SECCIONES, no contra la propia: si una
+campaña esta delante, la API no vuelve a meterla por la otra solapa.
+Mirando solo su seccion, un juego que la pagina lista como abierto y la
+API tiene por cerrado saldria en las dos a la vez.
+```
+
+## Nota 177
+
+Junto a: `` const stillLoading = !_apiDataReady || _apiSinDatos; ``
+
+```text
+TODAVIA NO SE SABE, QUE NO ES LO MISMO QUE NO HAY. Mientras la API no
+ha contestado y no hay nada escaneado, la solapa no lleva contador y el
+panel no escribe su "no se encontró nada": los dos dirian cero, y el
+cero es una respuesta. El aviso naranja de "leyendo drops" ya esta ahi
+diciendo lo unico cierto en ese momento, y sobreescribirlo con un cero
+era decir las dos cosas a la vez.
+
+En cuanto llega la API —o falla y se agota— _apiDataReady se pone a
+true y el cero se escribe, que entonces si es informacion. Salvo que no
+contestara nadie (_apiSinDatos): ese cero tampoco es una respuesta, y lo
+explica el aviso de «sin datos».
+```
+
+## Nota 178
+
+Junto a: `` const hiddenByFilter = totalActive > 0; ``
+
+```text
+"No hay" y "lo escondiste tu" son cosas distintas y el mensaje
+lo dice, con la salida a mano. Y "todavia no se sabe" es una
+tercera: ahi el panel se queda callado. Ojo, el filtro se avisa
+igualmente aunque se este cargando: que un filtro esconda algo
+ya se sabe sin la API, y es lo unico que explica un panel vacio
+teniendo tarjetas.
+```
+
+## Nota 179
+
+Junto a: `` const objetivo = { id: notifId, title: notifTitle, status: 'active' }; ``
+
+```text
+Mismo camino que la tarjeta del panel. Tenia el mismo fallo y uno
+suyo encima: cruzaba por `notifId`, que sale de la key de la
+notificacion y es el `drop-match-N` de un escaneo viejo, asi que
+fuera de esa pasada apunta a otra campaña o a nada. Se pasa igual
+porque cuando la notificacion es de esta misma visita es exacto,
+pero detras va el titulo, que no caduca.
+'active' explicito: las notificaciones solo se crean para campañas
+abiertas, y dejarlo vacio haria que el barrido no acotara el lado.
+```
+
+## Nota 180
+
+Junto a: `` function _findPageHeaderByTitle(title, status, marca = '') { ``
+
+```text
+`status` acota el lado de la pagina. Sin el, una campaña CERRADA de un juego
+que ademas tiene una abierta acababa enfocando la ABIERTA: el titulo entero no
+casaba, se caia al nombre del juego y la primera cabecera con ese nombre es
+siempre la de arriba, o sea la abierta. Se pasa como null cuando no se sabe
+—y tambien cuando la pagina no trae separador— para no dejar de enfocar por no
+poder decidir; ahi vuelve a valer la primera, que es lo de antes.
+`marca` es la ultima red, para las reward campaigns: la mitad de su titulo que
+Twitch no traduce. Con ella vale la fila cuyo SEGUNDO <p> es esa marca entera
+—la regla de _brandScore—, y solo si hay UNA: con dos, elegir seria adivinar.
+```
+
+## Nota 181
+
+Junto a: `` let card = tarjetas.find(c => tituloDe(c) === wanted); ``
+
+```text
+El titulo exacto primero. Y si no, el JUEGO —lo de antes del « - »—, porque la
+misma campaña no se titula igual en las dos paginas: la tarjeta que pulsaste
+pudo salir de la API («KICK - 11 expired drops») y al llegar la pinta el DOM
+(«KICK»). Solo si en esa solapa hay UNA tarjeta de ese juego: con dos, marcar
+la primera seria adivinar.
+```
+
+## Nota 182
+
+Junto a: `` function _focusPendingCampaign(items) { ``
+
+```text
+Se llama al terminar cada escaneo, con los nodos ya identificados. El cruce es
+POR TITULO y no por id, por lo dicho arriba. Se reintenta unas cuantas veces
+porque las campañas cerradas cuelgan al final de la pagina y pueden tardar en
+pintarse; el destino ya se consumio en el primer intento, asi que los reintentos
+no lo resucitan.
+```
+
+## Nota 183
+
+Junto a: `` const found = (items || []).find(c => ``
+
+```text
+Se busca primero entre lo escaneado para recuperar el NODO; si no
+esta, _focusCampaignOnPage cae al barrido por titulo. El estado entra
+en la comparacion por lo mismo que arriba: el mismo juego puede estar
+en las dos solapas, y quedarse con el primero era llevarte al abierto
+habiendo pulsado el cerrado.
+```
+
+## Nota 184
+
+Junto a: `` function _entradaDeLaFila(entry, cabecera) { ``
+
+```text
+LA ENTRADA DE LA API RECORTADA A LO QUE ENSEÑA UNA FILA, para la marca de la
+propia pagina (⏳ / ⏱). La entrada de unas homonimas lleva los premios de todas
+—es lo que pinta su tarjeta del panel, una sola—, pero cada fila de la pagina es
+UNA de ellas: la de la sub de «Fallout 76: World Pets» salia con «⏱ 1h», que es lo
+que pide la de 60 min.
+
+Cada premio de la entrada lleva su `campaignId`, y la fila enseña los suyos (ver
+`_recompensasDelBloque`). Se recorta solo si eso deja UNA campaña sin dudas; si no,
+la entrada entera, que es lo que se hacia.
+```
+
+## Nota 185
+
+Junto a: `` const matchedKeywords = _matchedPositiveKeywords( ``
+
+```text
+Matched keywords (search against both title + studio). Si la fila entro
+por la API, las etiquetas salen de SU texto: con el de la fila no
+saldria ninguna —la keyword no esta ahi, por eso hizo falta la API— y
+una tarjeta sin etiquetas no explica por que aparece, que es
+indistinguible de un fallo del filtro.
+```
+
+## Nota 186
+
+Junto a: `` if (titleEl && titleEl.parentElement) { ``
+
+```text
+Marcas sobre la propia tarjeta de Twitch, para que la prisa y el
+cambio se vean haciendo scroll y no solo dentro del panel. Van
+como HERMANAS del titulo y nunca dentro: el titulo se relee con
+textContent en cada pasada, asi que un hijo acabaria colandose en
+el texto que se compara con las keywords y en el nombre de la
+campaña. Se insertan en orden inverso al que se leen, porque cada
+una entra pegada al titulo y empuja a la anterior.
+```
+
+## Nota 187
+
+Junto a: `` const SEL_CAMP_LINK = 'a.tw-link[href*="dropID="]:not([href*="/directory/"])'; ``
+
+```text
+EL ENLACE PROPIO DE UNA CAMPAÑA, que NO es «cualquier `a.tw-link` con `dropID=`».
+
+Este script escribe `&dropID=` tambien en el enlace de «canal en vivo que
+participe» (ver _filtrarEnlacesDeCanales), que vive dentro del mismo bloque y
+apunta a `/directory/category/…`. O sea que en cuanto ese enlace se reescribe,
+un bloque de UNA campaña pasa a tener DOS enlaces con `dropID`, y todo lo que
+cuente enlaces para saber cuantas campañas hay cuenta el doble —y lo que coja
+«el primero» puede coger el nuestro—. Se excluye por la ruta y no por la marca
+`data-…` propia, porque la ruta es cierta antes de que la marca exista.
+```
+
+## Nota 188
+
+Junto a: `` function _esBloqueDeCampaña(el) { ``
+
+```text
+¿ES el nodo un bloque de campaña? Se pregunta SOLO antes de esconderlo, nunca
+para usarlo como ambito: el nodo de nueve padres arriba sirve igual de bien para
+buscar dentro las baldosas y los botones —eso nunca estuvo mal— y anularlo
+desactivaba de paso el ocultado de baldosas, que vive dentro de ese `if`.
+
+La marca es la que ya usa el resto del archivo: el enlace `?dropID=` de la
+campaña o su bloque de informacion. Un nodo sin ninguna de las dos no es una
+campaña sino el envoltorio de una SECCION, y esconderlo se lleva su cabecera y
+todo lo que cuelgue de ella.
+```
+
+## Nota 189
+
+Junto a: `` function _botonesDeReclamarEn(container) { ``
+
+```text
+LOS BOTONES DE RECLAMAR DE UN BLOQUE. Estaba escrito dentro del barrido y se
+saca aqui porque ahora lo miran DOS sitios —el barrido, para pulsarlos, y el
+escondido de caducadas, para no tapar uno—: con la deteccion duplicada, el dia
+que Twitch cambie el boton uno de los dos se quedaria atras y el que se quedara
+atras seria el que esconde.
+```
+
+## Nota 190
+
+Junto a: `` const HIDDEN_ATTR = 'data-twitch-drops-hidden'; ``
+
+```text
+Y se esconde con una REGLA CSS, no con un `style.display` inline. React
+repinta el inventario mientras la API sigue llegando, y en ese repintado
+vuelve a escribir el `style` del nodo: el escondido se perdia y este barrido
+ya no estaba para rehacerlo —dura 10 vueltas de medio segundo—. Con la marca
+en un atributo que React no conoce (y por tanto no toca) y el `display` en una
+hoja de estilo con `!important`, lo escondido sigue escondido pase lo que pase
+con el atributo `style`. Reportado el 2026-08-26: dos campañas descartadas con
+la ✕ reaparecian al recargar, y encima sin su ✕ —porque para el script SI
+estaban descartadas—.
+```
+
+## Nota 191
+
+Junto a: `` const HIDDEN_WHY = 'data-twitch-drops-hidden-why'; ``
+
+```text
+POR QUE se escondio. No es documentacion: es lo que permite volver a juzgarlo.
+Sin el motivo, «devolver» tendria que adivinar que se esperaba de ese nodo, y
+adivinar es como se llego hasta aqui. Tres motivos y ni uno mas:
+  descartada — el usuario pulso la ✕ de esa campaña
+  campaña    — la casilla de «ocultar abiertos» se llevo el bloque entero
+  baldosa    — una recompensa ya cobrada dentro de una campaña aun en curso
+```
+
+## Nota 192
+
+Junto a: `` function _sigueCuadrando(el) { ``
+
+```text
+¿SIGUE SIENDO VERDAD LO QUE SE DIJO DE ESE NODO AL ESCONDERLO?
+
+Se comprueba la MISMA condicion que lo escondio, no una parecida: si la prueba
+de aqui fuera mas floja que la de alla, esto no seria un repaso sino un sello
+de goma.
+```
+
+## Nota 193
+
+Junto a: `` function _revalidarEscondidos() { ``
+
+```text
+DEVOLVER A LA VISTA LO QUE YA NO CUADRA. Es la pareja de `_hideInventoryNode` y
+la unica red que hay debajo de todo esto: cualquier nodo que se esconda por
+error —porque React lo reutilizo, porque Twitch rediseño el inventario, porque
+una regla de aqui se equivoco— reaparece en el siguiente repaso en vez de
+quedarse invisible hasta que alguien recargue la pagina.
+```
+
+## Nota 194
+
+Junto a: `` let _observadorEscondidos = null; ``
+
+```text
+Y SE REPASA MIENTRAS DURE LA PAGINA, no solo mientras dure el barrido. El
+barrido son 10 vueltas de medio segundo y se acaba; los repintados de React no,
+y el que reutilice un nodo escondido puede llegar mucho despues. Un observador
+que solo MIRA y como mucho quita atributos no puede verse a si mismo: no toca el
+arbol, asi que no genera las mutaciones que lo despiertan.
+```
+
+## Nota 195
+
+Junto a: `` const DIR_LINK_ATTR = 'data-drop-dir-filtered'; ``
+
+```text
+EL ENLACE CAMBIADO SE VE. Es la contrapartida de reescribir en vez de añadir:
+sin ninguna marca, la unica forma de saber si el script hizo algo es pasar el
+raton por encima y leer la barra de estado.
+
+Va en una hoja de estilo colgada del atributo propio y NO en `style.fontWeight`
+por lo mismo que el ocultado del inventario: React repinta y se lleva por
+delante lo que escribamos en `style`, pero no conoce `data-drop-dir-filtered`
+y no lo toca.
+```
+
+## Nota 196
+
+Junto a: `` function _dropIDdeSuCampaña(a) { ``
+
+```text
+DOS VIAS, y cual toca lo decide la pagina sin preguntar por la URL.
+
+En el INVENTARIO el id esta en el DOM, al lado del enlace. En CAMPAÑAS no esta
+en ningun sitio —cero `dropID` en los dos acordeones del volcado— y el unico
+puente es el nombre en negrita de la sub-campaña, que se cruza con el indice
+que deja la API.
+```
+
+## Nota 197
+
+Junto a: `` function _recompensasDelBloque(bloque) { ``
+
+```text
+LAS RECOMPENSAS QUE ENSEÑA UN BLOQUE, con la clave de los nombres de campaña.
+Cada baldosa es el padre de un `.drop-benefit__image-container` —una clase de
+verdad, no un hash de styled-components— y su nombre es el primer `<p>` que no
+esta dentro de la imagen. Visto en OSRS el 2026-11-24 («RuneScape Bones») y en
+el volcado del torneo de Rocket League (`fixture-campanas-torneo-diario.html`).
+```
+
+## Nota 198
+
+Junto a: `` function _rewardIdPorRecompensas(clave, acordeon) { ``
+
+```text
+LA CAMPAÑA DE RECOMPENSAS DE UN ACORDEON CUANDO SU NOMBRE NO BASTA (ver
+`_apiRewardCampaignHomonimas`). Las mismas tres exigencias que el desempate de las
+de drops: todas las candidatas con su lista de premios, el acordeon enseñando al
+menos uno, y exactamente UNA candidata que los reparta todos. Si no, '' y quien
+llama se queda con lo de antes.
+```
+
+## Nota 199
+
+Junto a: `` const nombre = _nombreDeSuCampaña(a); ``
+
+```text
+CON EL NOMBRE, y no solo la cuenta. La parte de esto que no se
+puede comprobar en el arnes es que el `<strong>` del DOM y el
+`campaign.name` de la API sean la misma cadena: un test con un
+payload propio los hace casar por construccion. Aqui, en el
+navegador, un nombre en esta lista teniendo la campaña delante es
+exactamente ese fallo.
+```
+
+## Nota 200
+
+Junto a: `` function _avisarRecompensaSinLista(a) { ``
+
+```text
+Y EL AVISO DE LAS CAMPAÑAS DE RECOMPENSAS, que no tienen modal. Pedido el
+2026-10-05 con Minecraft y CONTROL, «como el de toda la categoria». No es ESE
+texto a proposito: de una campaña de recompensas Twitch no da `allow.channels`,
+asi que no se sabe si participa toda la categoria —la de Minecraft nombra tres
+canales en su resumen, y decirle «toda la categoria» seria inventarlo—. Lo que
+se sabe es que no hay lista, y a donde lleva el enlace: al directorio, que es
+quien esta en directo, filtre la campaña o no (ver `_rewardIdDeSuAcordeon`).
+```
+
+## Nota 201
+
+Junto a: `` function _ponerCuentaDeCanales(a, n) { ``
+
+```text
+«VER LOS 119 CANALES PARTICIPANTES», COMO AVISO. Pedido por el usuario el
+2026-10-03: en una campaña con lista, el enlace no decia que al pulsarlo saldria
+la lista entera. Va en el `title` y lo pinta el motor de avisos propio, igual que
+`_avisarTodaLaCategoria` en las campañas sin lista: el enlace ya lleva la marca
+que lo mete en su ambito. El TEXTO no se toca —se probo un sufijo «(ver los 64
+canales)» dentro del enlace y el usuario prefirio el aviso: el texto es de
+Twitch, y la negrita ya dice que el enlace cambio—. Solo con la lista ya
+conocida y de dos o mas canales; con uno, Twitch ya lo nombra en su frase. Y no
+se escribe con la caja abierta sobre el enlace: el motor devolveria el suyo.
+```
+
+## Nota 202
+
+Junto a: `` const avatar = document.createElement('span'); ``
+
+```text
+La foto va sobre un circulo gris: es lo que queda si la consulta no
+contesta o la imagen no carga, en vez del icono de imagen rota. Se
+esconde con OPACIDAD y no con `display: none`: una imagen `lazy` que no
+se pinta no se descarga nunca, asi que con `display: none` hasta el
+`load` el `load` no llegaba —todas las fotos en gris, visto en el
+navegador el 2026-10-03; jsdom no carga imagenes y no lo podia ver—.
+```
+
+## Nota 203
+
+Junto a: `` function _estadoParaLaCampaña(estados, juegoCampaña) { ``
+
+```text
+EN DIRECTO CON OTRO JUEGO = «DESCONECTADO». Decidido por el usuario el 2026-10-03,
+igual que en Kick: para el drop es lo mismo, con otro juego no se gana. Aqui, a
+diferencia de Kick, se SABE que esta en directo con otro juego —viene en la misma
+consulta—, y se eligio igualmente decir «Desconectado» para que los dos scripts
+digan lo mismo. Sin juego de campaña conocido no se filtra nada. Se aplica por
+modal y no en la cache: el estado del canal es uno, el juego es de la campaña.
+```
+
+## Nota 204
+
+Junto a: `` const modo = () => (!_enDrops() || (type === "expired" && !cleanExpiredInventoryFlag)) ? "" : type; ``
+
+```text
+EL MODO SE LEE EN CADA VUELTA, no se fija al arrancar. Quitar la casilla ya
+no recarga la pagina, asi que un barrido «expired» lanzado con ella puesta
+puede seguir vivo —10 vueltas de medio segundo, y los avisos programados
+hasta los 9 s— cuando ya esta quitada. Sin esto seguiria escondiendo y
+reclamando por su cuenta. Degrada a '' y no se para: el barrido tambien
+pone la ✕ y el tooltip de progreso, que no dependen de la casilla.
+Y FUERA DE DROPS, NADA: un barrido lanzado en el inventario sigue vivo unos
+segundos, y si entretanto abres un canal abriria alli el centro de
+notificaciones y pulsaria botones que no son suyos.
+```
+
+## Nota 205
+
+Junto a: `` const CLOSE_X_PATH = "M6.414 5 5 6.414l5.588 5.588L5 17.59l1.414 1.414 5.588-5.588 5.588 5.588 1.414-1.414-5.588-5.588 5.588-5.588L17.59 5l-5.588 5.588L6.414 5Z"; ``
+
+```text
+El icono X de "Cerrar" del popover de notificaciones usa EXACTAMENTE el mismo
+path SVG que el boton "eliminar" de cada notificacion individual
+(persistent-notification__delete). Por eso no basta con querySelector del path:
+hay que (1) excluir los botones de borrado, (2) acotar la busqueda al popover y
+(3) re-consultar el boton en el momento del click (no cachear un nodo que el
+re-render de Twitch deja huerfano tras borrar las notificaciones).
+```
+
+## Nota 206
+
+Junto a: `` const findCloseBtn = () => { ``
+
+```text
+El popover de notificaciones es [data-test-selector="center-window__balloon"]
+(ancla estable e independiente del idioma). Su boton "Cerrar" vive en
+.tw-popover-header, ANTES de la lista en el DOM y junto a un boton de
+engranaje (Configuracion, otro path); acotar al header garantiza que nunca
+tomemos por error el X de borrado de una .persistent-notification.
+```
+
+## Nota 207
+
+Junto a: `` const esDeCodigo = (n) => { ``
+
+```text
+Filtramos primero las que realmente vamos a borrar, asi el cierre se agenda
+tras la ultima borrada de verdad (no condicionado a que la ultima del DOM
+coincida con la keyword ni tenga boton de borrado).
+EL AVISO DE UN DROP DE CODIGO SE BORRA OTRA VEZ, como los demas
+(pedido el 2026-10-23). Entre 1.3.20 y 1.3.31 se dejaba en la campana
+porque el aviso trae el canje y borrarlo podia ser perder el codigo;
+el usuario prefiere la campana limpia. Lo que queda de aquel veto es
+reconocerlo: se dice en consola cuando se barre uno, para que quede
+rastro de que aviso era.
+```
+
+## Nota 208
+
+Junto a: `` const ponerEquis = function (container) { ``
+
+```text
+LA ✕ DE CADA CAMPAÑA, y el re-escondido de las que ya se descartaron con ella.
+Va en una funcion porque la llaman los DOS caminos del barrido. Antes vivia
+solo en el de las imagenes sin <p>, y con la casilla puesta una campaña
+cerrada entra por las otras —las de «Esta recompensa ya no esta disponible»—:
+la que se quedaba a la vista por un «Conectar» no traia ✕ y no habia forma de
+quitarla. Reportado el 2026-12-08 con «TD2 Y8S4 Spearfall Season».
+```
+
+## Nota 209
+
+Junto a: `` if (!hasP) { ``
+
+```text
+Per-tier tooltip + click-to-modal. Attached on the per-card
+wrapper (not the campaign block) so each tier shows its own
+remaining time. The wrapper is found via the per-tier
+progressbar; the tier's API dropID is matched by name as a
+best-effort for showing reward metadata in the modal.
 ```
