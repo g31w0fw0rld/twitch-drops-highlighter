@@ -1503,7 +1503,8 @@ mismo dato, porque son dos preguntas distintas y cada una tiene su sitio:
   'max' = lo que cuesta llevarte TODO lo que queda, o sea el tramo
           pendiente mas caro. Es lo que enseña la ⏱ de la tarjeta.
   'min' = lo que cuesta sacar algo, o sea el tramo pendiente mas barato.
-          Es lo que ordena "lo mas barato".
+          Es lo que ordena "lo mas barato", que desde el 2026-12-17 le
+          pasa solo los tramos de tiempo (nota 211).
 
 El mas caro y no la suma de los pendientes, porque el contador de Twitch es
 por campaña: los minutos que llevas cuentan para todos sus tramos a la vez.
@@ -3686,6 +3687,8 @@ Un tramo ya ganado vale 0 y sube del todo: no le falta tiempo, le falta un
 clic. Lo que no se puede juzgar se va al final con Infinity y conserva el
 orden de la pagina, porque sort() es estable —la misma regla que usa el
 orden por urgencia—.
+
+Los tramos que piden suscripcion no entran en la cuenta: ver la nota 211.
 ```
 
 ## Nota 156
@@ -4410,4 +4413,51 @@ wrapper (not the campaign block) so each tier shows its own
 remaining time. The wrapper is found via the per-tier
 progressbar; the tier's API dropID is matched by name as a
 best-effort for showing reward metadata in the modal.
+```
+
+## Nota 210
+
+Junto a: `` case 'subs': ``
+
+```text
+EL FILTRO ⭐: LAS CAMPAÑAS QUE PIDEN SUSCRIPCION (pedido el 2026-12-17). Pasa
+la tarjeta a la que le queda algun tramo pendiente que pide subs, sea de una
+campaña de drops (`requiredSubs`) o de una de recompensas
+(`unlockRequirements.subsGoal`): los dos caminos dejan la cifra en `subs`.
+
+Mide lo que te QUEDA, igual que el ⚡: si el tramo de sub ya esta reclamado,
+la campaña ya no te pide suscribirte y no pasa. Y, como los otros filtros de
+estado, sin inventario no esconde: _isDropClaimed devuelve null y el tramo
+cuenta como pendiente (nota 55, la regla de oro).
+
+Un tramo que pide subs Y tiempo tambien pasa: lo que decide es que pida
+suscripcion, no que no pida nada mas. El 2026-12-17 no habia ninguno asi en
+el fixture de la API publica (19 tramos, uno solo de subs y sin minutos),
+asi que la combinacion es teorica.
+```
+
+## Nota 211
+
+Junto a: `` const deTiempo = ((entry && entry.drops) || []).filter(d => !_pideSubs(d)); ``
+
+```text
+"LO MAS BARATO" ORDENA SOLO POR TIEMPO (pedido el 2026-12-17). Un tramo que
+se desbloquea con suscripciones trae `minutes` 0, asi que el resto que
+calcula _remainingMinutes le salia 0 —el valor de "ya ganado, solo falta
+pulsar"— y una campaña de solo subs subia del todo, por delante de lo que
+de verdad se saca con un rato. Ahora la cuenta se hace sin esos tramos: una
+campaña mixta se ordena por su tramo de tiempo mas barato, y la que solo
+tiene pendiente lo de subs se queda sin tramos que contar, da Infinity y se
+va al final, con lo que no se puede juzgar.
+
+No se le da ningun precio a la suscripcion: no hay cambio posible entre
+minutos y dinero, y cualquier cifra seria inventada. Para encontrarlas esta
+el filtro ⭐ (nota 210).
+
+Un tramo de sub ganado y sin reclamar tampoco cuenta como 0, pero no se
+pierde nada: _isDropEarned exige `required` > 0 en el progreso, asi que un
+tramo de solo subs nunca sale como ganado y nunca llevo 🎁.
+
+La ⏱ de la tarjeta ('max') no cambia: el tramo de sub aporta 0 minutos y
+no puede ser el mas caro.
 ```
