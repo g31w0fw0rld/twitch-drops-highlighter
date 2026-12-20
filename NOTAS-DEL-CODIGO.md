@@ -4461,3 +4461,23 @@ tramo de solo subs nunca sale como ganado y nunca llevo 🎁.
 La ⏱ de la tarjeta ('max') no cambia: el tramo de sub aporta 0 minutos y
 no puede ser el mas caro.
 ```
+
+## Nota 212
+
+Junto a: `` return drops.some(d => _isDropClaimed(d) !== true && !_pideSubs(d)); ``
+
+```text
+"ALGO PENDIENTE" NO CUENTA LO QUE PIDE SUSCRIPCION (pedido el 2026-12-19).
+Hasta 1.4.0 un tramo de subs sin reclamar dejaba la campaña dentro de ☑,
+y una campaña a la que solo le quedaba lo de pagar —el emblema por sub de
+un juego, la Great Ball de Pokemon— salia como si aun hubiera algo que
+sacar viendo. Para esas esta ⭐ (nota 210), asi que ☑ ahora solo mira los
+tramos que no piden suscripcion: lo que todavia se saca con tiempo.
+
+Con los dos encendidos, que se combinan como todos (una tarjeta tiene que
+pasarlos todos), quedan las campañas que tienen las dos cosas pendientes:
+algo de tiempo y algo de subs. Una de solo subs sale con ⭐ a secas.
+
+Sin inventario ☑ sigue dejando pasar todo, como antes: sin saber que esta
+reclamado no se puede decir que falta.
+```

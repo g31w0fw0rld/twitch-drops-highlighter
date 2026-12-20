@@ -18,9 +18,12 @@
 // El caso 3 es el control de «lo que te QUEDA»: con el tramo de sub de Marvel ya
 // reclamado, ⭐ deja de enseñarla.
 //
+// El caso 5 es «algo pendiente» sin lo de subs (pedido el 2026-12-19): Apex, a la que solo
+// le queda la sub, sale de ☑ y se encuentra con ⭐.
+//
 // Control negativo: TW_SCRIPT=<script de antes> node tests/test-filtro-subs-y-orden-barato.js
 // tiene que fallar en los casos 1, 2 y 3 (el filtro desconocido se descarta al leerlo
-// y no esconde nada).
+// y no esconde nada). Contra 1.4.0, solo en el 5.
 const { run } = require('./harness');
 
 const campaña = (id, nombre, juego) => ({
@@ -142,6 +145,26 @@ const correr = (almacen, inventario) => run({
     console.log('  orden: ' + JSON.stringify(o4));
     comprobar(JSON.stringify(o4) === JSON.stringify(['Apex', 'Marvel', 'Rust']),
         'sin elegir orden sale el de la API, con Apex delante');
+
+    // 5. «ALGO PENDIENTE» NO CUENTA LO QUE PIDE SUSCRIPCIÓN: eso es de ⭐.
+    console.log('\n=== 5. ☑ algo pendiente, sin las subs ===');
+    const r5 = await correr({ twitch_drops_view_filters: JSON.stringify(['pending']) }, inventarioVacio);
+    const o5 = orden(r5);
+    console.log('  se ven: ' + JSON.stringify(o5));
+    comprobar(!o5.includes('Apex'), 'no pasa Apex: solo le queda la sub');
+    comprobar(o5.includes('Marvel') && o5.includes('Rust'), 'pasan Marvel (le queda su tramo de 120) y Rust');
+    const r5b = await correr({ twitch_drops_view_filters: JSON.stringify(['pending']) }, inventarioMarvelSubReclamado);
+    const o5b = orden(r5b);
+    console.log('  se ven: ' + JSON.stringify(o5b));
+    comprobar(JSON.stringify(o5b.slice().sort()) === JSON.stringify(['Marvel', 'Rust']),
+        'con la sub de Marvel reclamada siguen Marvel y Rust, y Apex fuera');
+    const r5c = await correr({ twitch_drops_view_filters: JSON.stringify(['pending', 'subs']) }, inventarioVacio);
+    const o5c = orden(r5c);
+    console.log('  se ven: ' + JSON.stringify(o5c));
+    comprobar(JSON.stringify(o5c) === JSON.stringify(['Marvel']),
+        'con ☑ y ⭐ a la vez queda solo la que tiene de las dos cosas: Marvel');
+    const tab5 = r5.w.document.getElementById('twitch-drops-tab-active');
+    comprobar(!!tab5 && /\(2\/3\)/.test(tab5.textContent), 'la pestaña lo dice: ' + (tab5 ? tab5.textContent : '(sin pestaña)'));
 
     console.log(fallos ? `\nFALLOS: ${fallos}` : '\nTODO OK');
     process.exit(fallos ? 1 : 0);
